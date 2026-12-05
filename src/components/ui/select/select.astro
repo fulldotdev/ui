@@ -76,8 +76,7 @@ const attributes = (source: string) =>
     index,
     text,
   }))
-// Elements without an end tag.
-const empty = new Set(
+const voidElements = new Set(
   "area base br col embed hr img input link meta source track wbr".split(" ")
 )
 const escape = (value: string) =>
@@ -132,7 +131,8 @@ for (const match of html.matchAll(tags)) {
     value = { start: last, placeholder: get("data-placeholder") }
     element.value = true
   }
-  if (!empty.has(name) && !source.trimEnd().endsWith("/")) open.push(element)
+  if (!voidElements.has(name) && !source.trimEnd().endsWith("/"))
+    open.push(element)
 }
 
 // The label as Data Slot reads it: data-label, the SelectItemText, the item's

@@ -50,8 +50,7 @@ const attributes = (source: string) =>
     index,
     text,
   }))
-// Elements without an end tag.
-const empty = new Set(
+const voidElements = new Set(
   "area base br col embed hr img input link meta source track wbr".split(" ")
 )
 
@@ -88,7 +87,7 @@ for (const { 2: close, 3: tag, 4: source = "", index } of html.matchAll(tags)) {
       panels.push({ value, hidden: attribute !== undefined, start, end })
     }
   }
-  if (!empty.has(name) && !source.trimEnd().endsWith("/")) {
+  if (!voidElements.has(name) && !source.trimEnd().endsWith("/")) {
     open.push({ name, tabs: slot === "tabs" })
   }
 }

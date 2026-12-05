@@ -18,7 +18,7 @@ type Example = {
   path: string
   source: string
   lang: "astro" | "tsx" | "liquid"
-  // The preview app route, for React.
+  // The preview route, for React and Liquid.
   route: string
   dependencies?: string[]
 }
