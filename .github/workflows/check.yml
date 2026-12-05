@@ -4,8 +4,6 @@ name: Check
 # that passes once they and the Netlify preview succeeded. It has no
 # workflow_dispatch: a skipped Review on a PR head would count as passed.
 on:
-  push:
-    branches: [main]
   pull_request:
     branches: [main]
     types: [opened, synchronize, reopened, ready_for_review, converted_to_draft]
@@ -14,7 +12,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: check-${{ github.event.pull_request.number || github.ref }}
+  group: check-${{ github.event.pull_request.number }}
   cancel-in-progress: true
 
 jobs:
@@ -22,13 +20,13 @@ jobs:
     name: Check
     uses: fulldotdev/.github/.github/workflows/check.yml@3f6e99b0ee477017b0902c2697cfef934d440747
     with:
-      runner: blacksmith-4vcpu-ubuntu-2404
+      runner: blacksmith-2vcpu-ubuntu-2404
       command: vp run check
       test-command: vp run test:unit
 
   review:
     name: Review
-    if: ${{ always() && github.event_name == 'pull_request' }}
+    if: ${{ always() }}
     needs: [check]
     runs-on: blacksmith-2vcpu-ubuntu-2404-arm
     timeout-minutes: 35
