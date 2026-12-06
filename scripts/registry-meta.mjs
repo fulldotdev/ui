@@ -55,6 +55,7 @@ const order = [
   "docs",
   "config",
   "dependencies",
+  "devDependencies",
   "registryDependencies",
   "files",
   "cssVars",

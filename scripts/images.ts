@@ -1,8 +1,8 @@
 // Keeps source photographs in src as WebP, quality 90, at most 3840 pixels on
 // the longest edge. It reads the real format of each file, not its extension.
 //
-//   pnpm images                      fix everything under src
-//   pnpm images <file>               also convert this file, such as a PNG photo
+//   vp run images                    fix everything under src
+//   vp run images <file>             also convert this file, such as a PNG photo
 //   node scripts/images.ts --check   check src, part of check
 //
 // Fix mode converts JPEG content and PNG content saved as .jpg, .jpeg or .webp
@@ -177,7 +177,7 @@ for (const { path, target, encode } of tasks) {
       const stem = encodable(from.slice(0, from.length - ext.length))
       return text.replace(
         new RegExp(
-          `(?<![\\w@./-])(\\./)?${stem}${escape(ext)}(?![\\w%-]|\\.\\w)`,
+          `(?<![\\w@~./-])(\\./)?${stem}${escape(ext)}(?![\\w%-]|\\.\\w)`,
           "g"
         ),
         (match) => match.slice(0, match.length - ext.length) + ".webp"

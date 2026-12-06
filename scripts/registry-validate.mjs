@@ -92,7 +92,10 @@ for (const item of registry.items) {
       continue
     }
     for (const file of scoped.files ?? []) provided.add(installedPath(file))
-    for (const dependency of scoped.dependencies ?? []) {
+    for (const dependency of [
+      ...(scoped.dependencies ?? []),
+      ...(scoped.devDependencies ?? []),
+    ]) {
       packages.add(packageName(dependency))
     }
   }
