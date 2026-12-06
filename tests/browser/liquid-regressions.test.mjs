@@ -312,3 +312,32 @@ for (const [name, type] of Object.entries({ chromium, firefox, webkit })) {
     }
   })
 }
+
+for (const [name, type] of Object.entries({ chromium, firefox, webkit })) {
+  test(`Liquid ${name}: the drawer header stays centered on wide screens`, async () => {
+    const browser = await type.launch()
+    try {
+      const page = await browser.newPage({
+        viewport: { width: 1280, height: 900 },
+      })
+      await page.goto(server.origin)
+      // A drawer slides up from the bottom, so its header stays centered on
+      // wide screens too, as in shadcn/ui, and in both directions.
+      for (const dir of ["ltr", "rtl"]) {
+        const align = await page.evaluate((dir) => {
+          const popup = document.createElement("div")
+          popup.setAttribute("data-slot", "drawer-popup")
+          popup.dir = dir
+          popup.innerHTML = `<div data-slot="drawer-header"><h2 data-slot="drawer-title">Cart</h2></div>`
+          document.body.append(popup)
+          const value = getComputedStyle(popup.firstElementChild).textAlign
+          popup.remove()
+          return value
+        }, dir)
+        assert.equal(align, "center")
+      }
+    } finally {
+      await browser.close()
+    }
+  })
+}
