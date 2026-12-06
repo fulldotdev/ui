@@ -6,6 +6,17 @@ import { after, before, test } from "node:test"
 import { fixtureServer, install, registryServer } from "#liquid-fixture"
 import { chromium, firefox, webkit } from "playwright"
 
+// Page errors and console errors from the moment it is called, such as a
+// data-slot root that misses a required part.
+const collectErrors = (page) => {
+  const errors = []
+  page.on("pageerror", (error) => errors.push(error.message))
+  page.on("console", (message) => {
+    if (message.type() === "error") errors.push(message.text())
+  })
+  return errors
+}
+
 let theme, server
 before(async () => {
   theme = await mkdtemp(resolve(tmpdir(), "fulldev-liquid-regressions-"))
@@ -336,6 +347,58 @@ for (const [name, type] of Object.entries({ chromium, firefox, webkit })) {
         }, dir)
         assert.equal(align, "center")
       }
+    } finally {
+      await browser.close()
+    }
+  })
+}
+
+for (const [name, type] of Object.entries({ chromium, firefox, webkit })) {
+  test(`Liquid ${name}: the command input sits in a quiet field with its search icon`, async () => {
+    const browser = await type.launch()
+    try {
+      const page = await browser.newPage()
+      await page.goto(server.origin)
+      const errors = collectErrors(page)
+      await page.evaluate(() => {
+        const command = document.createElement("div")
+        command.id = "command-regression"
+        command.setAttribute("data-slot", "command")
+        command.innerHTML = `
+          <div data-slot="command-input-wrapper">
+            <label data-slot="input-group">
+              <span data-slot="input-group-addon">
+                <svg class="icon" data-slot="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="8"/></svg>
+              </span>
+              <input id="command-regression-input" data-slot="command-input" aria-label="Find a page">
+            </label>
+          </div>
+          <div data-slot="command-list">
+            <div data-slot="command-group">
+              <a href="/one" data-slot="command-item">First page</a>
+            </div>
+          </div>`
+        document.body.prepend(command)
+      })
+      const root = page.locator("#command-regression")
+      const group = () =>
+        root.locator('[data-slot="input-group"]').evaluate((element) => {
+          const style = getComputedStyle(element)
+          return [element.getBoundingClientRect().height, style.boxShadow]
+        })
+      const [height, shadow] = await group()
+      assert.equal(height, 32)
+      assert.equal(shadow, "none")
+      await root.locator("svg").click()
+      assert.equal(
+        await page.evaluate(() => document.activeElement?.id),
+        "command-regression-input"
+      )
+      // Focused from the keyboard, the field stays quiet, as in Fulldev UI.
+      await page.keyboard.press("Shift+Tab")
+      await page.keyboard.press("Tab")
+      assert.deepEqual(await group(), [32, "none"])
+      assert.deepEqual(errors, [])
     } finally {
       await browser.close()
     }
