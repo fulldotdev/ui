@@ -291,6 +291,49 @@ for (const browserType of [chromium, firefox, webkit]) {
     )
 
     await t.test(
+      "Combobox input takes the style's focus ring and addon padding",
+      async () => {
+        await page.goto(`${origin}/components/combobox/`)
+        await page.addStyleTag({ content: "* { transition: none !important }" })
+        await page.evaluate(() => window.applySiteStyle("lyra"))
+        try {
+          const input = page
+            .locator('[data-slot="combobox-input"]:visible')
+            .first()
+          // The input gives up padding on the trigger's side, also in RTL.
+          for (const dir of ["ltr", "rtl"]) {
+            await page.evaluate(
+              (dir) => (document.documentElement.dir = dir),
+              dir
+            )
+            assert.deepEqual(
+              await input.evaluate((element) => {
+                const style = getComputedStyle(element)
+                return [style.paddingInlineStart, style.paddingInlineEnd]
+              }),
+              ["10px", "6px"]
+            )
+          }
+          await page.evaluate(() => (document.documentElement.dir = "ltr"))
+          await input.focus()
+          const ring = await input.evaluate(
+            (element) =>
+              getComputedStyle(element.closest('[data-slot="input-group"]'))
+                .boxShadow
+          )
+          // Lyra's input group draws a 1px ring, not Vega's 3px.
+          assert.match(ring, /0px 0px 0px 1px/)
+          assert.doesNotMatch(ring, /0px 0px 0px 3px/)
+        } finally {
+          await page.evaluate(() => {
+            document.documentElement.dir = "ltr"
+            window.applySiteStyle("vega")
+          })
+        }
+      }
+    )
+
+    await t.test(
       "tabs and selects render what their script shows when it starts",
       async () => {
         // The shown panels of each tabs with panels, and the text of each

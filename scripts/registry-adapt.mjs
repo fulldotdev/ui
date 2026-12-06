@@ -107,6 +107,27 @@ const ADAPTED = {
       ],
     ],
   ],
+  // The combobox input keeps its own slot for Data Slot, so it is no input
+  // group control. It takes the focus and addon padding the style gives one,
+  // with logical padding, so the trimmed side follows the trigger in RTL.
+  "cn-fd-combobox-input": [
+    "cn-input-group",
+    [
+      (value) =>
+        value
+          .split(/\s+/)
+          .filter((token) =>
+            /data-slot=input-group-control|has-\[>\[data-align=inline-(?:start|end)\]\]:\[&>input\]/.test(
+              token
+            )
+          )
+          .join(" ")
+          .replaceAll("[&>input]", "[&>[data-slot=combobox-input]]")
+          .replaceAll("input-group-control", "combobox-input")
+          .replace(/:pl-/g, ":ps-")
+          .replace(/:pr-/g, ":pe-"),
+    ],
+  ],
   // A number field is an input group whose step buttons are disabled at its
   // bounds, so only a disabled input dims the field.
   "cn-fd-number-field": [
