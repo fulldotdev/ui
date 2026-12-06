@@ -404,3 +404,90 @@ for (const [name, type] of Object.entries({ chromium, firefox, webkit })) {
     }
   })
 }
+
+for (const [name, type] of Object.entries({ chromium, firefox, webkit })) {
+  test(`Liquid ${name}: the combobox input sits in an input group with its trigger`, async () => {
+    const browser = await type.launch()
+    try {
+      const page = await browser.newPage()
+      await page.goto(server.origin)
+      const errors = collectErrors(page)
+      await page.evaluate(() => {
+        const combobox = document.createElement("div")
+        combobox.id = "combobox-regression"
+        combobox.setAttribute("data-slot", "combobox")
+        combobox.innerHTML = `
+          <div data-slot="input-group">
+            <input data-slot="combobox-input" aria-label="Country" autocomplete="off">
+            <div data-slot="input-group-addon" data-align="inline-end">
+              <button type="button" data-slot="combobox-trigger" data-button data-variant="ghost" data-size="icon-xs" aria-label="Toggle">
+                <svg class="icon" data-slot="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+              </button>
+            </div>
+          </div>
+          <div data-slot="combobox-positioner">
+            <div data-slot="combobox-content" hidden>
+              <div data-slot="combobox-list">
+                <div data-slot="combobox-item" data-value="nl">Netherlands</div>
+                <div data-slot="combobox-item" data-value="be">Belgium</div>
+              </div>
+            </div>
+          </div>`
+        // A trigger outside an input group keeps the button's own icon size.
+        const standalone = document.createElement("div")
+        standalone.id = "combobox-standalone-trigger"
+        standalone.setAttribute("data-slot", "combobox")
+        standalone.innerHTML = `
+          <input data-slot="combobox-input" aria-label="Size" autocomplete="off">
+          <button type="button" data-slot="combobox-trigger" data-button data-variant="ghost" data-size="icon-xs" aria-label="Toggle">
+            <svg class="icon" data-slot="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+          </button>
+          <div data-slot="combobox-positioner">
+            <div data-slot="combobox-content" hidden>
+              <div data-slot="combobox-list">
+                <div data-slot="combobox-item" data-value="s">Small</div>
+              </div>
+            </div>
+          </div>`
+        document.body.prepend(combobox, standalone)
+      })
+      assert.equal(
+        await page
+          .locator("#combobox-standalone-trigger svg")
+          .evaluate((icon) => icon.getBoundingClientRect().width),
+        12
+      )
+      await page.evaluate(() =>
+        document.getElementById("combobox-standalone-trigger").remove()
+      )
+      const root = page.locator("#combobox-regression")
+      // The input gives up padding beside the trigger, in both directions, and
+      // the trigger shows a 16px chevron, as Vega's combobox does.
+      for (const dir of ["ltr", "rtl"]) {
+        const styles = await root.evaluate((element, dir) => {
+          element.dir = dir
+          const input = element.querySelector("input")
+          const icon = element.querySelector("svg")
+          return [
+            element
+              .querySelector('[data-slot="input-group"]')
+              .getBoundingClientRect().height,
+            getComputedStyle(input).paddingInlineEnd,
+            icon.getBoundingClientRect().width,
+          ]
+        }, dir)
+        assert.deepEqual(styles, [36, "6px", 16])
+      }
+      await root.evaluate((element) => element.removeAttribute("dir"))
+      await root.locator('[data-slot="combobox-trigger"]').click()
+      await page.getByRole("option", { name: "Belgium" }).waitFor()
+      assert.equal(
+        await root.locator("input").getAttribute("aria-expanded"),
+        "true"
+      )
+      assert.deepEqual(errors, [])
+    } finally {
+      await browser.close()
+    }
+  })
+}
