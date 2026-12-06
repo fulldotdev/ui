@@ -13,6 +13,8 @@ export default defineConfig([
     ".dev",
     "public/r",
     "liquid/assets/data-slot-*.js",
+    // Files a site installs as they are, which the site's own checks cover.
+    "registry/site",
   ]),
   {
     files: ["**/*.{js,mjs,ts}"],

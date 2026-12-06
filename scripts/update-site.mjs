@@ -34,6 +34,8 @@ import { fileURLToPath } from "node:url"
 
 const UI = fileURLToPath(new URL("..", import.meta.url))
 const ITEM_TYPES = ["registry:ui", "registry:block"]
+// Where a file lands in the site; ~/ is the site's root, as for scripts/og.ts.
+const sitePath = (f) => (f.target ?? f.path).replace(/^~\//, "")
 const LOCKFILES = new Set([
   "pnpm-lock.yaml",
   "package-lock.json",
@@ -195,18 +197,20 @@ export const classify = ({ cwd = process.cwd(), ui = UI } = {}) => {
   const seen = new Set()
   for (const item of registry.items) {
     const present = (item.files ?? []).filter((f) =>
-      fs.existsSync(path.join(cwd, f.target ?? f.path))
+      fs.existsSync(path.join(cwd, sitePath(f)))
     )
-    // Shared assets such as placeholder.svg do not mean the item is installed.
+    // Shared assets such as placeholder.svg do not mean the item is installed;
+    // a site file item such as og is installed when all its files are there.
     if (
-      ITEM_TYPES.includes(item.type) &&
-      present.some((f) => /^src\/components\//.test(f.target ?? f.path))
+      (ITEM_TYPES.includes(item.type) &&
+        present.some((f) => /^src\/components\//.test(sitePath(f)))) ||
+      (item.type === "registry:file" && present.length === item.files.length)
     ) {
       installed.push(item.name)
     }
     // Still classify every file the install can write, also of dependencies.
     for (const f of present) {
-      const file = f.target ?? f.path
+      const file = sitePath(f)
       if (seen.has(file)) continue
       seen.add(file)
       const local = fs.readFileSync(path.join(cwd, file), "utf8")

@@ -177,7 +177,7 @@ for (const { path, target, encode } of tasks) {
       const stem = encodable(from.slice(0, from.length - ext.length))
       return text.replace(
         new RegExp(
-          `(?<![\\w@./-])(\\./)?${stem}${escape(ext)}(?![\\w%-]|\\.\\w)`,
+          `(?<![\\w@~./-])(\\./)?${stem}${escape(ext)}(?![\\w%-]|\\.\\w)`,
           "g"
         ),
         (match) => match.slice(0, match.length - ext.length) + ".webp"
