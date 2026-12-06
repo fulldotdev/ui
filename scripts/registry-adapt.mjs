@@ -127,10 +127,35 @@ const ADAPTED = {
     "cn-command-input",
     [[/(^|\s)w-full(?=\s|$)/g, "$1"]],
   ],
+  // The header's alignment comes from the component: centered in a drawer
+  // that slides up or down, at the start otherwise, also in RTL. Without the
+  // style's md:text-left, a text-* class passed in wins at every width.
+  "cn-fd-drawer-header-base": [
+    "cn-drawer-header-base",
+    [[/(^|\s)(?:[\w-]+:)*text-(?:left|right|center|start|end)(?=\s|$)/g, "$1"]],
+  ],
   // Keeps the drawer shadow for styles that do not set one.
   "cn-fd-drawer-popup": [
     "cn-drawer-popup",
     [(value) => (/(^|\s)shadow-/.test(value) ? value : `${value} shadow-lg`)],
+  ],
+  // data-slot's drawer has no swipe axis: an axis class applies to both of its
+  // swipe directions.
+  "cn-fd-drawer-swipe-handle": [
+    "cn-drawer-swipe-handle",
+    [
+      (value) =>
+        value.replace(
+          /group-data-\[swipe-axis=(x|y)\]\/drawer-popup:(\S+)/g,
+          (_, axis, classes) =>
+            (axis === "x" ? ["left", "right"] : ["down", "up"])
+              .map(
+                (direction) =>
+                  `group-data-[swipe-direction=${direction}]/drawer-popup:${classes}`
+              )
+              .join(" ")
+        ),
+    ],
   ],
   // Choice cards also react to a native checked checkbox.
   "cn-fd-field-label": [
