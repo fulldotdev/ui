@@ -290,3 +290,25 @@ for (const [name, type] of Object.entries({ chromium, firefox, webkit })) {
     }
   })
 }
+
+for (const [name, type] of Object.entries({ chromium, firefox, webkit })) {
+  test(`Liquid ${name}: a second item content keeps its own width`, async () => {
+    const browser = await type.launch()
+    try {
+      const page = await browser.newPage()
+      await page.goto(server.origin)
+      const grow = await page.evaluate(() => {
+        const item = document.createElement("div")
+        item.setAttribute("data-slot", "item")
+        item.innerHTML = `
+          <div data-slot="item-content"><div data-slot="item-title">Plan</div></div>
+          <div data-slot="item-content"><div data-slot="item-title">€ 9</div></div>`
+        document.body.append(item)
+        return [...item.children].map((part) => getComputedStyle(part).flexGrow)
+      })
+      assert.deepEqual(grow, ["1", "0"])
+    } finally {
+      await browser.close()
+    }
+  })
+}
