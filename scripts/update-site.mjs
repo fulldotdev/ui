@@ -200,11 +200,12 @@ export const classify = ({ cwd = process.cwd(), ui = UI } = {}) => {
       fs.existsSync(path.join(cwd, sitePath(f)))
     )
     // Shared assets such as placeholder.svg do not mean the item is installed;
-    // a site file item such as og is installed when all its files are there.
+    // a site file item counts by its first file, such as scripts/og.ts, so a
+    // file it gains later still reaches the site.
     if (
       (ITEM_TYPES.includes(item.type) &&
         present.some((f) => /^src\/components\//.test(sitePath(f)))) ||
-      (item.type === "registry:file" && present.length === item.files.length)
+      (item.type === "registry:file" && present.includes(item.files[0]))
     ) {
       installed.push(item.name)
     }
