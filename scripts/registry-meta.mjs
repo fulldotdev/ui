@@ -180,7 +180,6 @@ registry.items = registry.items.map((item) => {
   return sorted({ ...item, ...meta })
 })
 
-// Known fields first, in a fixed order; keep any other schema field after them.
 function sorted(item) {
   const keys = [
     ...order.filter((key) => key in item),

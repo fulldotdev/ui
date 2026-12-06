@@ -3,7 +3,7 @@ import type { HTMLAttributes } from "astro/types"
 import ChevronLeftIcon from "@lucide/astro/icons/chevron-left"
 
 import { cn } from "@/lib/utils"
-import { buttonVariants, type ButtonVariantProps } from "@/components/ui/button"
+import { Button, type ButtonVariantProps } from "@/components/ui/button"
 
 type Props = Omit<HTMLAttributes<"button">, "type"> & ButtonVariantProps
 
@@ -17,24 +17,24 @@ const {
 } = Astro.props
 ---
 
-<button
+<Button
+  {...props}
+  as="button"
   type="button"
   data-slot={dataSlot}
-  data-carousel-previous
-  data-variant={variant}
-  data-size={size}
+  data-carousel-previous=""
   data-manual-disabled={disabled ? "true" : undefined}
   disabled={disabled}
+  variant={variant}
+  size={size}
   class={cn(
-    buttonVariants({ variant, size }),
     "cn-carousel-previous absolute touch-manipulation group-data-[orientation=horizontal]/carousel:inset-y-0 group-data-[orientation=horizontal]/carousel:-left-12 group-data-[orientation=horizontal]/carousel:my-auto",
     "group-data-[orientation=vertical]/carousel:-top-12 group-data-[orientation=vertical]/carousel:left-1/2 group-data-[orientation=vertical]/carousel:-translate-x-1/2 group-data-[orientation=vertical]/carousel:translate-y-0 group-data-[orientation=vertical]/carousel:rotate-90",
     className
   )}
-  {...props}
 >
   <slot>
     <ChevronLeftIcon aria-hidden="true" />
     <span class="sr-only">Previous slide</span>
   </slot>
-</button>
+</Button>

@@ -35,3 +35,28 @@ const {
 >
   <slot />
 </header>
+
+<script>
+  // Header blocks hide their sheet or navigation menu at a fold breakpoint, lg
+  // or xl. Close the one that becomes hidden, so it does not stay open, or keep
+  // the page from scrolling, while hidden.
+  const hidden = (element: Element) => element.getClientRects().length === 0
+  const close = () => {
+    for (const sheet of document.querySelectorAll(
+      '[data-slot="header"] [data-slot="dialog"]'
+    ))
+      if (hidden(sheet))
+        sheet.dispatchEvent(
+          new CustomEvent("dialog:set", { detail: { open: false } })
+        )
+    for (const menu of document.querySelectorAll(
+      '[data-slot="header"] [data-slot="navigation-menu"]'
+    ))
+      if (hidden(menu))
+        menu.dispatchEvent(
+          new CustomEvent("navigation-menu:set", { detail: { value: null } })
+        )
+  }
+  for (const query of ["(min-width: 64rem)", "(min-width: 80rem)"])
+    matchMedia(query).addEventListener("change", close)
+</script>

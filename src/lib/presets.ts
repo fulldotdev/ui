@@ -8,6 +8,8 @@ import {
   type PresetConfig,
 } from "shadcn/preset"
 
+import type { StoredPreset } from "@/lib/preset-store"
+
 const data = import.meta.glob<unknown>("/registry/styles/shadcn/*.json", {
   import: "default",
   eager: true,
@@ -197,7 +199,6 @@ function themeVars(config: PresetConfig) {
   return { light, dark }
 }
 
-// The colors a preset card shows: primary, foreground and muted, in light mode.
 export const presetSwatches = (config: PresetConfig) => {
   const { light } = themeVars(config)
   return [light.primary, light.foreground, light.muted]
@@ -234,11 +235,18 @@ export function presetCss(config: PresetConfig) {
   return `:root:root{${declarations({ ...light, ...fontVars })}}:root:root.dark,:root:root .dark{${declarations(dark)}}`
 }
 
-export function presetFontUrls(config: PresetConfig) {
+function presetFontUrls(config: PresetConfig) {
   const { body, heading } = presetFonts(config)
   return [...new Set([body?.dependency, heading?.dependency])]
     .filter((dependency): dependency is string => Boolean(dependency))
     .map(fontUrl)
 }
+
+// What the docs store for a chosen preset, read back by every docs page.
+export const storedPreset = (config: PresetConfig): StoredPreset => ({
+  config,
+  css: presetCss(config),
+  fonts: presetFontUrls(config),
+})
 
 export const presetCode = (config: PresetConfig) => encodePreset(config)
