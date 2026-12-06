@@ -67,7 +67,15 @@ test("the docs search lists every page and opens a result", async (t) => {
   assert.ok(items.some((item) => item.href === "/components/accordion/"))
 
   await page.getByRole("button", { name: "Search documentation" }).click()
-  await page.locator("[data-slot=command-input]:visible").fill("accordion")
+  const input = page.locator("[data-slot=command-input]:visible")
+  // The search icon focuses the input, as in shadcn/ui.
+  await input.evaluate((element) => element.blur())
+  await page.locator("[data-slot=input-group-addon]:visible").click()
+  assert.equal(
+    await input.evaluate((element) => element === document.activeElement),
+    true
+  )
+  await input.fill("accordion")
   // Before navigating: Chromium can abort the site's cross-document view
   // transition with a page error on any link.
   assert.deepEqual(errors, [])

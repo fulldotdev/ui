@@ -122,10 +122,20 @@ const ADAPTED = {
       ],
     ],
   ],
-  // The command input grows with flex-1 instead.
+  // The command input grows with flex-1 instead. It is no input group
+  // control, so it takes the start padding the style's input group gives an
+  // <input> beside an addon itself.
   "cn-fd-command-input": [
     "cn-command-input",
-    [[/(^|\s)w-full(?=\s|$)/g, "$1"]],
+    [
+      [/(^|\s)w-full(?=\s|$)/g, "$1"],
+      (value, map) =>
+        /has-\[>\[data-align=inline-start\]\]:\[&>input\]:pl-1\.5/.test(
+          map["cn-input-group"]
+        )
+          ? `${value} ps-1.5`
+          : value,
+    ],
   ],
   // The header's alignment comes from the component: centered in a drawer
   // that slides up or down, at the start otherwise, also in RTL. Without the
@@ -206,7 +216,7 @@ for (const style of STYLES) {
       .reduce(
         (value, rewrite) =>
           typeof rewrite === "function"
-            ? rewrite(value)
+            ? rewrite(value, map)
             : value.replace(rewrite[0], rewrite[1]),
         map[from]
       )
