@@ -1,5 +1,11 @@
 # Fulldev UI
 
+## 0.28.0
+
+### Minor Changes
+
+- [#353](https://github.com/fulldotdev/ui/pull/353) [`3bd481d`](https://github.com/fulldotdev/ui/commit/3bd481d725cd0f4df60214bd242c91ae7401605b) Thanks [@silveltman](https://github.com/silveltman)! - Add two items a site installs at its root: `images`, the script that keeps source photos as WebP within 3840 pixels (`scripts/images.ts`), and `og`, which draws each page's Open Graph image from the built site (`scripts/og.ts` with its check, Netlify cache plugin and `src/lib/og.ts`). `update-site.mjs` now keeps such root files current like components. The images script also skips references after `~`.
+
 ## 0.27.2
 
 ### Patch Changes
