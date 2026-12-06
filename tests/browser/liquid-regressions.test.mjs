@@ -292,10 +292,12 @@ for (const [name, type] of Object.entries({ chromium, firefox, webkit })) {
 }
 
 for (const [name, type] of Object.entries({ chromium, firefox, webkit })) {
-  test(`Liquid ${name}: a second item content keeps its own width`, async () => {
+  test(`Liquid ${name}: item content widths and a centered drawer header`, async () => {
     const browser = await type.launch()
     try {
-      const page = await browser.newPage()
+      const page = await browser.newPage({
+        viewport: { width: 1280, height: 900 },
+      })
       await page.goto(server.origin)
       const grow = await page.evaluate(() => {
         const item = document.createElement("div")
@@ -307,6 +309,19 @@ for (const [name, type] of Object.entries({ chromium, firefox, webkit })) {
         return [...item.children].map((part) => getComputedStyle(part).flexGrow)
       })
       assert.deepEqual(grow, ["1", "0"])
+      // A drawer slides up from the bottom, so its header stays centered on
+      // wide screens too, as in shadcn/ui, and in both directions.
+      for (const dir of ["ltr", "rtl"]) {
+        const align = await page.evaluate((dir) => {
+          const popup = document.createElement("div")
+          popup.setAttribute("data-slot", "drawer-popup")
+          popup.dir = dir
+          popup.innerHTML = `<div data-slot="drawer-header"><h2 data-slot="drawer-title">Cart</h2></div>`
+          document.body.append(popup)
+          return getComputedStyle(popup.firstElementChild).textAlign
+        }, dir)
+        assert.equal(align, "center")
+      }
     } finally {
       await browser.close()
     }
