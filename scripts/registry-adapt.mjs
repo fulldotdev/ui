@@ -132,6 +132,24 @@ const ADAPTED = {
     "cn-drawer-popup",
     [(value) => (/(^|\s)shadow-/.test(value) ? value : `${value} shadow-lg`)],
   ],
+  // data-slot's drawer has no swipe axis: an axis class applies to both of its
+  // swipe directions.
+  "cn-fd-drawer-swipe-handle": [
+    "cn-drawer-swipe-handle",
+    [
+      (value) =>
+        value.replace(
+          /group-data-\[swipe-axis=(x|y)\]\/drawer-popup:(\S+)/g,
+          (_, axis, classes) =>
+            (axis === "x" ? ["left", "right"] : ["down", "up"])
+              .map(
+                (direction) =>
+                  `group-data-[swipe-direction=${direction}]/drawer-popup:${classes}`
+              )
+              .join(" ")
+        ),
+    ],
+  ],
   // Choice cards also react to a native checked checkbox.
   "cn-fd-field-label": [
     "cn-field-label",
