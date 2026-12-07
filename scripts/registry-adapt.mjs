@@ -107,6 +107,27 @@ const ADAPTED = {
       ],
     ],
   ],
+  // The combobox input keeps its own slot for Data Slot, so it is no input
+  // group control. It takes the focus and addon padding the style gives one,
+  // with logical padding, so the trimmed side follows the trigger in RTL.
+  "cn-fd-combobox-input": [
+    "cn-input-group",
+    [
+      (value) =>
+        value
+          .split(/\s+/)
+          .filter((token) =>
+            /data-slot=input-group-control|has-\[>\[data-align=inline-(?:start|end)\]\]:\[&>input\]/.test(
+              token
+            )
+          )
+          .join(" ")
+          .replaceAll("[&>input]", "[&>[data-slot=combobox-input]]")
+          .replaceAll("input-group-control", "combobox-input")
+          .replace(/:pl-/g, ":ps-")
+          .replace(/:pr-/g, ":pe-"),
+    ],
+  ],
   // A number field is an input group whose step buttons are disabled at its
   // bounds, so only a disabled input dims the field.
   "cn-fd-number-field": [
@@ -122,15 +143,50 @@ const ADAPTED = {
       ],
     ],
   ],
-  // The command input grows with flex-1 instead.
+  // The command input grows with flex-1 instead. It is no input group
+  // control, so it takes the start padding the style's input group gives an
+  // <input> beside an addon itself.
   "cn-fd-command-input": [
     "cn-command-input",
-    [[/(^|\s)w-full(?=\s|$)/g, "$1"]],
+    [
+      [/(^|\s)w-full(?=\s|$)/g, "$1"],
+      (value, map) =>
+        /has-\[>\[data-align=inline-start\]\]:\[&>input\]:pl-1\.5/.test(
+          map["cn-input-group"]
+        )
+          ? `${value} ps-1.5`
+          : value,
+    ],
+  ],
+  // The header's alignment comes from the component: centered in a drawer
+  // that slides up or down, at the start otherwise, also in RTL. Without the
+  // style's md:text-left, a text-* class passed in wins at every width.
+  "cn-fd-drawer-header-base": [
+    "cn-drawer-header-base",
+    [[/(^|\s)(?:[\w-]+:)*text-(?:left|right|center|start|end)(?=\s|$)/g, "$1"]],
   ],
   // Keeps the drawer shadow for styles that do not set one.
   "cn-fd-drawer-popup": [
     "cn-drawer-popup",
     [(value) => (/(^|\s)shadow-/.test(value) ? value : `${value} shadow-lg`)],
+  ],
+  // data-slot's drawer has no swipe axis: an axis class applies to both of its
+  // swipe directions.
+  "cn-fd-drawer-swipe-handle": [
+    "cn-drawer-swipe-handle",
+    [
+      (value) =>
+        value.replace(
+          /group-data-\[swipe-axis=(x|y)\]\/drawer-popup:(\S+)/g,
+          (_, axis, classes) =>
+            (axis === "x" ? ["left", "right"] : ["down", "up"])
+              .map(
+                (direction) =>
+                  `group-data-[swipe-direction=${direction}]/drawer-popup:${classes}`
+              )
+              .join(" ")
+        ),
+    ],
   ],
   // Choice cards also react to a native checked checkbox.
   "cn-fd-field-label": [
@@ -181,7 +237,7 @@ for (const style of STYLES) {
       .reduce(
         (value, rewrite) =>
           typeof rewrite === "function"
-            ? rewrite(value)
+            ? rewrite(value, map)
             : value.replace(rewrite[0], rewrite[1]),
         map[from]
       )

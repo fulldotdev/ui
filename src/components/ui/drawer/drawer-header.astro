@@ -6,11 +6,25 @@ import { cn } from "@/lib/utils"
 type Props = HTMLAttributes<"div">
 
 const { class: className, ...props } = Astro.props
+
+// The popup sets the header's alignment: centered in a drawer that slides up
+// or down, at the start in a side drawer, also in RTL. One plain class reads
+// it, so a responsive text-* class passed in wins at its breakpoint. An
+// unprefixed one replaces it: tailwind-merge keeps both, and the CSS order
+// between them is not defined.
+const aligned =
+  /(^|\s)!?text-(left|center|right|start|end|justify)!?(?=\s|$)/.test(
+    String(className ?? "")
+  )
 ---
 
 <div
   data-slot="drawer-header"
-  class={cn("flex shrink-0 flex-col gap-1.5 p-4 pb-0", className)}
+  class={cn(
+    "cn-fd-drawer-header-base flex shrink-0 flex-col",
+    !aligned && "[text-align:var(--drawer-header-align,start)]",
+    className
+  )}
   {...props}
 >
   <slot />

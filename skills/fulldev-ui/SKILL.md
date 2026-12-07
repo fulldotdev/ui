@@ -27,8 +27,8 @@ For storefront parts, use the library first: `number-field` for quantities, `swa
 ## Astro setup
 
 - Fulldev UI serves only the Base UI styles (`base-vega`, `base-nova` and so
-  on) with Lucide icons. Move a legacy style, such as `new-york`, or a `radix-`
-  style to a `base-` style first; see
+  on) with Lucide icons. Move a legacy style, such as `new-york`, or a `radix-`,
+  `aria-` or `ui-sdk-` style to a `base-` style first; see
   [Presets](https://ui.full.dev/docs/presets.md).
 - The registry is `https://ui.full.dev/r/styles/{style}/{name}.json`. An older
   URL without `{style}` always installs Vega.

@@ -6,6 +6,17 @@ import { after, before, test } from "node:test"
 import { fixtureServer, install, registryServer } from "#liquid-fixture"
 import { chromium, firefox, webkit } from "playwright"
 
+// Page errors and console errors from the moment it is called, such as a
+// data-slot root that misses a required part.
+const collectErrors = (page) => {
+  const errors = []
+  page.on("pageerror", (error) => errors.push(error.message))
+  page.on("console", (message) => {
+    if (message.type() === "error") errors.push(message.text())
+  })
+  return errors
+}
+
 let theme, server
 before(async () => {
   theme = await mkdtemp(resolve(tmpdir(), "fulldev-liquid-regressions-"))
@@ -285,6 +296,196 @@ for (const [name, type] of Object.entries({ chromium, firefox, webkit })) {
       assert.deepEqual(await exposed(), [false, true])
       // A plain click scrolls the carousel instead of following the link.
       assert.equal(new URL(page.url()).hash, "")
+    } finally {
+      await browser.close()
+    }
+  })
+}
+
+for (const [name, type] of Object.entries({ chromium, firefox, webkit })) {
+  test(`Liquid ${name}: a second item content keeps its own width`, async () => {
+    const browser = await type.launch()
+    try {
+      const page = await browser.newPage()
+      await page.goto(server.origin)
+      const grow = await page.evaluate(() => {
+        const item = document.createElement("div")
+        item.setAttribute("data-slot", "item")
+        item.innerHTML = `
+          <div data-slot="item-content"><div data-slot="item-title">Plan</div></div>
+          <div data-slot="item-content"><div data-slot="item-title">€ 9</div></div>`
+        document.body.append(item)
+        return [...item.children].map((part) => getComputedStyle(part).flexGrow)
+      })
+      assert.deepEqual(grow, ["1", "0"])
+    } finally {
+      await browser.close()
+    }
+  })
+}
+
+for (const [name, type] of Object.entries({ chromium, firefox, webkit })) {
+  test(`Liquid ${name}: the drawer header stays centered on wide screens`, async () => {
+    const browser = await type.launch()
+    try {
+      const page = await browser.newPage({
+        viewport: { width: 1280, height: 900 },
+      })
+      await page.goto(server.origin)
+      // A drawer slides up from the bottom, so its header stays centered on
+      // wide screens too, as in shadcn/ui, and in both directions.
+      for (const dir of ["ltr", "rtl"]) {
+        const align = await page.evaluate((dir) => {
+          const popup = document.createElement("div")
+          popup.setAttribute("data-slot", "drawer-popup")
+          popup.dir = dir
+          popup.innerHTML = `<div data-slot="drawer-header"><h2 data-slot="drawer-title">Cart</h2></div>`
+          document.body.append(popup)
+          const value = getComputedStyle(popup.firstElementChild).textAlign
+          popup.remove()
+          return value
+        }, dir)
+        assert.equal(align, "center")
+      }
+    } finally {
+      await browser.close()
+    }
+  })
+}
+
+for (const [name, type] of Object.entries({ chromium, firefox, webkit })) {
+  test(`Liquid ${name}: the command input sits in a quiet field with its search icon`, async () => {
+    const browser = await type.launch()
+    try {
+      const page = await browser.newPage()
+      await page.goto(server.origin)
+      const errors = collectErrors(page)
+      await page.evaluate(() => {
+        const command = document.createElement("div")
+        command.id = "command-regression"
+        command.setAttribute("data-slot", "command")
+        command.innerHTML = `
+          <div data-slot="command-input-wrapper">
+            <label data-slot="input-group">
+              <span data-slot="input-group-addon">
+                <svg class="icon" data-slot="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="8"/></svg>
+              </span>
+              <input id="command-regression-input" data-slot="command-input" aria-label="Find a page">
+            </label>
+          </div>
+          <div data-slot="command-list">
+            <div data-slot="command-group">
+              <a href="/one" data-slot="command-item">First page</a>
+            </div>
+          </div>`
+        document.body.prepend(command)
+      })
+      const root = page.locator("#command-regression")
+      const group = () =>
+        root.locator('[data-slot="input-group"]').evaluate((element) => {
+          const style = getComputedStyle(element)
+          return [element.getBoundingClientRect().height, style.boxShadow]
+        })
+      const [height, shadow] = await group()
+      assert.equal(height, 32)
+      assert.equal(shadow, "none")
+      await root.locator("svg").click()
+      assert.equal(
+        await page.evaluate(() => document.activeElement?.id),
+        "command-regression-input"
+      )
+      // Focused from the keyboard, the field stays quiet, as in Fulldev UI.
+      await page.keyboard.press("Shift+Tab")
+      await page.keyboard.press("Tab")
+      assert.deepEqual(await group(), [32, "none"])
+      assert.deepEqual(errors, [])
+    } finally {
+      await browser.close()
+    }
+  })
+}
+
+for (const [name, type] of Object.entries({ chromium, firefox, webkit })) {
+  test(`Liquid ${name}: the combobox input sits in an input group with its trigger`, async () => {
+    const browser = await type.launch()
+    try {
+      const page = await browser.newPage()
+      await page.goto(server.origin)
+      const errors = collectErrors(page)
+      await page.evaluate(() => {
+        const combobox = document.createElement("div")
+        combobox.id = "combobox-regression"
+        combobox.setAttribute("data-slot", "combobox")
+        combobox.innerHTML = `
+          <div data-slot="input-group">
+            <input data-slot="combobox-input" aria-label="Country" autocomplete="off">
+            <div data-slot="input-group-addon" data-align="inline-end">
+              <button type="button" data-slot="combobox-trigger" data-button data-variant="ghost" data-size="icon-xs" aria-label="Toggle">
+                <svg class="icon" data-slot="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+              </button>
+            </div>
+          </div>
+          <div data-slot="combobox-positioner">
+            <div data-slot="combobox-content" hidden>
+              <div data-slot="combobox-list">
+                <div data-slot="combobox-item" data-value="nl">Netherlands</div>
+                <div data-slot="combobox-item" data-value="be">Belgium</div>
+              </div>
+            </div>
+          </div>`
+        // A trigger outside an input group keeps the button's own icon size.
+        const standalone = document.createElement("div")
+        standalone.id = "combobox-standalone-trigger"
+        standalone.setAttribute("data-slot", "combobox")
+        standalone.innerHTML = `
+          <input data-slot="combobox-input" aria-label="Size" autocomplete="off">
+          <button type="button" data-slot="combobox-trigger" data-button data-variant="ghost" data-size="icon-xs" aria-label="Toggle">
+            <svg class="icon" data-slot="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+          </button>
+          <div data-slot="combobox-positioner">
+            <div data-slot="combobox-content" hidden>
+              <div data-slot="combobox-list">
+                <div data-slot="combobox-item" data-value="s">Small</div>
+              </div>
+            </div>
+          </div>`
+        document.body.prepend(combobox, standalone)
+      })
+      assert.equal(
+        await page
+          .locator("#combobox-standalone-trigger svg")
+          .evaluate((icon) => icon.getBoundingClientRect().width),
+        12
+      )
+      await page.evaluate(() =>
+        document.getElementById("combobox-standalone-trigger").remove()
+      )
+      const root = page.locator("#combobox-regression")
+      // The input gives up padding beside the trigger, in both directions, and
+      // the trigger shows a 16px chevron, as Vega's combobox does.
+      for (const dir of ["ltr", "rtl"]) {
+        const styles = await root.evaluate((element, dir) => {
+          element.dir = dir
+          const input = element.querySelector("input")
+          const icon = element.querySelector("svg")
+          return [
+            element
+              .querySelector('[data-slot="input-group"]')
+              .getBoundingClientRect().height,
+            getComputedStyle(input).paddingInlineEnd,
+            icon.getBoundingClientRect().width,
+          ]
+        }, dir)
+        assert.deepEqual(styles, [36, "6px", 16])
+      }
+      await root.evaluate((element) => element.removeAttribute("dir"))
+      await root.locator('[data-slot="combobox-trigger"]').click()
+      await page.getByRole("option", { name: "Belgium" }).waitFor()
+      assert.equal(
+        await root.locator("input").getAttribute("aria-expanded"),
+        "true"
+      )
+      assert.deepEqual(errors, [])
     } finally {
       await browser.close()
     }
