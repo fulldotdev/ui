@@ -14,7 +14,7 @@ export const collections = {
   }),
   globals: defineCollection({
     loader: glob({
-      pattern: "**/[^_]*.{yaml,yml,json}",
+      pattern: "**/[^_]*.json",
       base: "src/content/globals",
     }),
     schema: globalSchema,
