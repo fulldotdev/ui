@@ -1,10 +1,13 @@
 ---
 import type { HTMLAttributes } from "astro/types"
+import PlayIcon from "@lucide/astro/icons/play"
 
 import { cn } from "@/lib/utils"
+import { Button } from "@/components/ui/button"
 
 type Props = Omit<HTMLAttributes<"iframe">, "src"> & {
   src?: string
+  playLabel?: string
 }
 
 const {
@@ -13,6 +16,7 @@ const {
   title = "Embedded video",
   allow = "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share",
   allowfullscreen = true,
+  playLabel = "Play video",
   "data-slot": dataSlot = "video",
   ...props
 } = Astro.props
@@ -45,20 +49,76 @@ const getEmbedSrc = (value?: string) => {
 
 const embedSrc = getEmbedSrc(src)
 const isShort = src?.includes("/shorts/")
+const frameClass = cn(
+  "cn-video w-full",
+  isShort ? "aspect-9/16 max-w-xs" : "aspect-video",
+  className
+)
+// With a poster in the slot, the page loads no player until someone clicks.
+const hasPoster = Astro.slots.has("default")
 ---
 
-{embedSrc && (
+{embedSrc && hasPoster && (
+  <div
+    class={cn("relative overflow-hidden", frameClass)}
+    data-slot={dataSlot}
+    {...props}
+  >
+    <a
+      href={src}
+      target="_blank"
+      rel="noreferrer"
+      aria-label={`${playLabel}: ${title}`}
+      data-slot="video-poster"
+      data-embed-src={`${embedSrc}?autoplay=1&playsinline=1`}
+      data-title={title}
+      data-allow={allow}
+      data-allowfullscreen={allowfullscreen ? "" : undefined}
+      class="group/video absolute inset-0 block"
+    >
+      <slot />
+      <Button
+        as="span"
+        variant="outline"
+        size="icon-lg"
+        aria-hidden="true"
+        class="absolute top-1/2 left-1/2 -translate-1/2"
+      >
+        <PlayIcon />
+      </Button>
+    </a>
+  </div>
+)}
+{embedSrc && !hasPoster && (
   <iframe
     src={embedSrc}
     title={title}
     allow={allow}
     allowfullscreen={allowfullscreen}
-    class={cn(
-      "cn-video w-full",
-      isShort ? "aspect-9/16 max-w-xs" : "aspect-video",
-      className
-    )}
+    class={frameClass}
     data-slot={dataSlot}
     {...props}
   />
 )}
+
+<script>
+  // A click swaps the poster for the player. Without script, or with a
+  // modifier key, the link opens the video on YouTube.
+  document.addEventListener("click", (event) => {
+    if (!(event.target instanceof Element)) return
+    const poster = event.target.closest<HTMLAnchorElement>(
+      "[data-slot=video-poster]"
+    )
+    if (!poster || event.defaultPrevented) return
+    if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return
+    event.preventDefault()
+    const player = document.createElement("iframe")
+    player.src = poster.dataset.embedSrc ?? ""
+    player.title = poster.dataset.title ?? ""
+    player.allow = poster.dataset.allow ?? ""
+    player.allowFullscreen = "allowfullscreen" in poster.dataset
+    player.className = "absolute inset-0 size-full"
+    poster.replaceWith(player)
+    player.focus()
+  })
+</script>

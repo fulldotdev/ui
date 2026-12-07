@@ -34,6 +34,19 @@ export default function Demo() {
           className="rounded-xl"
         />
       </Example>
+      <Example title="Click to load">
+        <Video
+          src="https://www.youtube.com/watch?v=dQw4w9WgXcQ"
+          title="Example video"
+          className="max-w-2xl rounded-xl"
+        >
+          <img
+            src="https://i.ytimg.com/vi/dQw4w9WgXcQ/hqdefault.jpg"
+            alt=""
+            className="size-full object-cover"
+          />
+        </Video>
+      </Example>
       <Example title="Unsupported link renders nothing">
         <Video src="https://example.com/video.mp4" />
         <p className="text-sm text-muted-foreground">
