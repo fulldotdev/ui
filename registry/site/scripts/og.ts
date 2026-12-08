@@ -194,12 +194,13 @@ export const apply = (
 // the images in view.
 const settle = async () => {
   scrollTo(0, 0)
-  const header = document.querySelector("[data-slot=header], header")
+  const headers = [...document.querySelectorAll("[data-slot=header], header")]
   for (const element of document.body.querySelectorAll<HTMLElement>("*"))
     if (
       getComputedStyle(element).position === "fixed" &&
-      !element.contains(header) &&
-      !header?.contains(element)
+      !headers.some(
+        (header) => element.contains(header) || header.contains(element)
+      )
     )
       element.style.setProperty("display", "none", "important")
   // Measuring lays the page out, so the fonts it needs start loading.
