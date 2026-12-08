@@ -189,25 +189,11 @@ export const apply = (
   }
 }
 
-// Runs in the page: waits for its fonts and the images in view, then hides
-// the elements fixed over the page, such as a chat button, but not the
-// header or what holds it.
+// Runs in the page: hides the elements fixed over the page, such as a chat
+// button, but not the header or what holds it, then waits for the fonts and
+// the images in view.
 const settle = async () => {
   scrollTo(0, 0)
-  // Measuring lays the page out, so the fonts it needs start loading.
-  const images = [...document.images].filter((img) => {
-    img.loading = "eager"
-    const box = img.getBoundingClientRect()
-    return box.width > 0 && box.height > 0 && box.top < innerHeight
-  })
-  await document.fonts.ready
-  await Promise.all(
-    images.map((img) =>
-      img.decode().catch(() => {
-        throw new Error(`${img.currentSrc || img.src} did not load`)
-      })
-    )
-  )
   const header = document.querySelector("[data-slot=header], header")
   for (const element of document.body.querySelectorAll<HTMLElement>("*"))
     if (
@@ -216,6 +202,20 @@ const settle = async () => {
       !header?.contains(element)
     )
       element.style.setProperty("display", "none", "important")
+  // Measuring lays the page out, so the fonts it needs start loading.
+  const images = [...document.images].filter((img) => {
+    const box = img.getBoundingClientRect()
+    return box.width > 0 && box.height > 0 && box.top < innerHeight
+  })
+  for (const img of images) img.loading = "eager"
+  await document.fonts.ready
+  await Promise.all(
+    images.map((img) =>
+      img.decode().catch(() => {
+        throw new Error(`${img.currentSrc || img.src} did not load`)
+      })
+    )
+  )
   await new Promise((done) =>
     requestAnimationFrame(() => requestAnimationFrame(done))
   )
