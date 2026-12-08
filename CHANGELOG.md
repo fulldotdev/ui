@@ -1,5 +1,13 @@
 # Fulldev UI
 
+## 0.28.1
+
+### Patch Changes
+
+- [#359](https://github.com/fulldotdev/ui/pull/359) [`46855db`](https://github.com/fulldotdev/ui/commit/46855db578c651ccdeb81307c1b30cb622826027) Thanks [@silveltman](https://github.com/silveltman)! - Installed items are formatted with the Astro template's Oxfmt config and pass its Oxlint config, so a site formats and lints them like its own code. `base` and `init` add a `font-heading` utility that uses a heading font set on `--font-heading`, such as by Astro's `<Font>`, and `--font-sans` otherwise. `update-site.mjs` compares with the site's Oxfmt, or Prettier on older sites.
+
+- [#352](https://github.com/fulldotdev/ui/pull/352) [`a135216`](https://github.com/fulldotdev/ui/commit/a135216b36d0517189865d27742dcc9b8417092c) Thanks [@silveltman](https://github.com/silveltman)! - Components match shadcn/ui again in every style. The dialog footer keeps its gap in Nova and Lyra, the alert dialog footer gets Nova's muted band, a small input group button gets its gap in Lyra and Mira, the input in a Sera input group keeps its 8px padding, and the accordion gets its bordered container in Maia, Luma, Rhea and Mira. The drawer header follows the style, so Vega's mobile header gap is 2px as in shadcn/ui, and centers its text in a drawer that slides up or down; a side drawer keeps it at the start, also in RTL, and a `text-*` alignment passed to the header wins, a responsive one such as `md:text-right` at its breakpoint. The drawer swipe handle draws the bar of each style. The command input sits in an input group, as in shadcn/ui, so Maia, Luma, Rhea and Mira get their rounded field and Sera its height, clicking its search icon focuses it, and CommandSeparator takes `alwaysRender`. The combobox input takes the focus ring and addon padding of the style's input group instead of Vega's, and its trigger takes the style's icon size. In Liquid, a second item content keeps its own width instead of taking half the row, the drawer header stays centered on wide screens, the command example puts its input in an input group with a search icon, as the Astro command does, and the combobox example puts its input in an input group with a trigger that opens the list, as the Astro combobox does. The registry builds with shadcn 4.24.1 and its current style files. No prop, export or name is removed or renamed; command now installs input-group, in Astro and Liquid, and the Liquid combobox installs input-group and button.
+
 ## 0.28.0
 
 ### Minor Changes
