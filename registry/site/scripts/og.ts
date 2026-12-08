@@ -1,7 +1,8 @@
 // Draws the Open Graph images of a built site into its dist/og/ (1200 by
 // 630, JPEG): the top of a page as a visitor on a laptop sees it, header
-// included, in a 1440 by 756 window. Animations show their end state, and
-// elements fixed over the page, such as a chat button, stay out.
+// included, in a 1440 by 756 window. Animations show their end state,
+// elements fixed over the page, such as a chat button, stay out, and an embed
+// from another site shows what lies behind it.
 //
 //   node scripts/og.ts [dist]
 //
@@ -190,8 +191,8 @@ export const apply = (
 }
 
 // Runs in the page: hides the elements fixed over the page, such as a chat
-// button, but not the header or what holds it, then waits for the fonts and
-// the images in view.
+// button, but not the header or what holds it, and embeds from other sites,
+// then waits for the fonts and the images in view.
 const settle = async () => {
   scrollTo(0, 0)
   const headers = [...document.querySelectorAll("[data-slot=header], header")]
@@ -203,6 +204,11 @@ const settle = async () => {
       )
     )
       element.style.setProperty("display", "none", "important")
+  // An embed from another site, such as a Vimeo video, cannot load here, so
+  // what lies behind it shows instead of the browser's error page.
+  for (const frame of document.querySelectorAll("iframe"))
+    if (frame.src && new URL(frame.src).origin !== location.origin)
+      frame.style.setProperty("visibility", "hidden", "important")
   // Measuring lays the page out, so the fonts it needs start loading.
   const images = [...document.images].filter((img) => {
     const box = img.getBoundingClientRect()
