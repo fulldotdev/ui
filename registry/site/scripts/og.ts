@@ -1,6 +1,7 @@
 // Draws the Open Graph images of a built site into its dist/og/ (1200 by
-// 630, JPEG): the hero of a page, without the site header, in a raised
-// browser window on the site's stone background that runs off the bottom.
+// 630, JPEG): the top of a page as a visitor on a laptop sees it, header
+// included, in a 1440 by 756 window. Animations show their end state, and
+// elements fixed over the page, such as a chat button, stay out.
 //
 //   node scripts/og.ts [dist]
 //
@@ -14,10 +15,9 @@
 // The site's node_modules/.cache/fulldev-og holds the images and their
 // input fingerprints between builds. Netlify restores and saves that folder.
 //
-// The hero is the page's [data-og] element, or else the section around its
-// main h1. The folder is served on a free localhost port; only its own files
-// load. It draws with Playwright's Chromium headless shell, installed when
-// missing, or with the browser binary in CHROME.
+// The folder is served on a free localhost port; only its own files load. It
+// draws with Playwright's Chromium headless shell, installed when missing, or
+// with the browser binary in CHROME.
 import { execFileSync } from "node:child_process"
 import { createHash } from "node:crypto"
 import {
@@ -39,8 +39,8 @@ import sirv from "sirv"
 
 import { ogImage } from "../src/lib/og.ts"
 
-// The page is drawn 1680 pixels wide, so it shows at about 70% of its size.
-const shot = { width: 1680, height: 882 }
+// A laptop's browser window at the card's 1.91:1, scaled down to the card.
+const view = { width: 1440, height: 756 }
 const card = { width: 1200, height: 630 }
 
 type Meta = { content: string; source?: string; start: number; end: number }
@@ -189,44 +189,27 @@ export const apply = (
   }
 }
 
-// Runs in the page: leaves only the hero, the [data-og] element or else the
-// section around the main h1, by hiding the site header and every other
-// branch of the page, then waits for its fonts and visible images.
-const isolate = async () => {
-  const hero =
-    document.querySelector<HTMLElement>("[data-og]") ??
-    document.querySelector("main h1")?.closest("section")
-  if (!hero) return false
-  const style = document.createElement("style")
-  style.textContent =
-    "[data-slot=header] { display: none !important } html, body { overflow: hidden !important }"
-  document.head.append(style)
-  let node: Element = hero
-  while (node !== document.body && node.parentElement) {
-    const parent: HTMLElement = node.parentElement
-    for (const sibling of parent.children)
-      if (sibling !== node)
-        (sibling as HTMLElement).style.setProperty(
-          "display",
-          "none",
-          "important"
-        )
-    node = parent
-  }
-  hero.style.setProperty("padding-top", "80px", "important")
-  hero.style.setProperty("min-height", "0", "important")
+// Runs in the page: hides the elements fixed over the page, such as a chat
+// button, but not the header or what holds it, then waits for the fonts and
+// the images in view.
+const settle = async () => {
   scrollTo(0, 0)
+  const headers = [...document.querySelectorAll("[data-slot=header], header")]
+  for (const element of document.body.querySelectorAll<HTMLElement>("*"))
+    if (
+      getComputedStyle(element).position === "fixed" &&
+      !headers.some(
+        (header) => element.contains(header) || header.contains(element)
+      )
+    )
+      element.style.setProperty("display", "none", "important")
   // Measuring lays the page out, so the fonts it needs start loading.
-  const images = [...hero.querySelectorAll("img")].filter((img) => {
-    img.loading = "eager"
+  const images = [...document.images].filter((img) => {
     const box = img.getBoundingClientRect()
     return box.width > 0 && box.height > 0 && box.top < innerHeight
   })
+  for (const img of images) img.loading = "eager"
   await document.fonts.ready
-  // Hiding the scrollbar can change vw-based srcset selection on the next paint.
-  await new Promise((done) =>
-    requestAnimationFrame(() => requestAnimationFrame(done))
-  )
   await Promise.all(
     images.map((img) =>
       img.decode().catch(() => {
@@ -237,34 +220,11 @@ const isolate = async () => {
   await new Promise((done) =>
     requestAnimationFrame(() => requestAnimationFrame(done))
   )
-  const styleOf = getComputedStyle(document.documentElement)
-  return {
-    background: styleOf.getPropertyValue("--background").trim() || "white",
-    card: styleOf.getPropertyValue("--card").trim() || "white",
-    border: styleOf.getPropertyValue("--border").trim() || "currentColor",
-    shadow:
-      styleOf.getPropertyValue("--fd-block-shadow").trim() ||
-      "color-mix(in oklab, currentColor 20%, transparent)",
-  }
 }
-
-// The card: the screenshot in a browser window with three dots, 80px from
-// the sides and 64px from the top, on stone, with the floor shadow in the
-// block shadow's brown.
-const frame = (src: string) => `<!doctype html><html><head><style>
-* { margin: 0; box-sizing: border-box; }
-html, body { width: ${card.width}px; height: ${card.height}px; overflow: hidden; background: var(--og-background); }
-.frame { position: absolute; left: 80px; right: 80px; top: 64px; height: 620px; overflow: hidden; border-radius: 18px;
-  background: var(--og-background);
-  box-shadow: 0 0 0 1px color-mix(in oklab, var(--og-shadow) 40%, transparent), 0 2px 4px -2px var(--og-shadow), 0 36px 70px -24px var(--og-shadow); }
-.bar { height: 30px; display: flex; gap: 7px; align-items: center; padding: 0 15px; background: var(--og-card); border-bottom: 1px solid var(--og-border); }
-.bar i { width: 10px; height: 10px; border-radius: 50%; background: var(--og-border); }
-iframe { display: block; border: 0; width: ${shot.width}px; height: ${shot.height}px; transform: scale(${1040 / shot.width}); transform-origin: top left; }
-</style></head><body><div class="frame"><div class="bar"><i></i><i></i><i></i></div><iframe title="Open Graph source" src="${src}"></iframe></div></body></html>`
 
 type Drawing = { jpeg: Buffer; resources: string[] }
 
-// Draws each owner page of dist into its card.
+// Draws the top of each owner page of dist as its card.
 const draw = async (dist: string, sources: string[]) => {
   if (!process.env.CHROME) {
     const cli = new URL(
@@ -294,8 +254,7 @@ const draw = async (dist: string, sources: string[]) => {
     const activeBrowser = browser
     const drawings = new Map<string, Drawing>()
     let next = 0
-    // Reuse one browser with bounded concurrency. The iframe keeps the
-    // hero's 1680px layout while the final 1200px card needs only one shot.
+    // Reuse one browser with bounded concurrency.
     await Promise.all(
       Array.from({ length: Math.min(4, sources.length) }, async () => {
         while (next < sources.length) {
@@ -303,7 +262,8 @@ const draw = async (dist: string, sources: string[]) => {
           // A fresh context records every request, even when another page
           // already loaded the same stylesheet, font or public image.
           const context = await activeBrowser.newContext({
-            viewport: card,
+            viewport: view,
+            deviceScaleFactor: card.width / view.width,
             reducedMotion: "reduce",
             serviceWorkers: "block",
           })
@@ -319,23 +279,10 @@ const draw = async (dist: string, sources: string[]) => {
               const url = new URL(request.url())
               if (url.origin === origin) resources.add(url.pathname)
             })
-            const url = new URL(source, origin).href
-            await page.setContent(frame(url.replaceAll("&", "&amp;")), {
+            await page.goto(new URL(source, origin).href, {
               waitUntil: "load",
             })
-            const inner = page.frames().find((frame) => frame.url() === url)
-            const theme = await inner?.evaluate(isolate)
-            if (!theme)
-              throw new Error(
-                `${source} has no [data-og] or section around its h1`
-              )
-            await page.evaluate((theme) => {
-              for (const [name, color] of Object.entries(theme))
-                document.documentElement.style.setProperty(
-                  `--og-${name}`,
-                  color
-                )
-            }, theme)
+            await page.evaluate(settle)
             drawings.set(source, {
               jpeg: await page.screenshot({
                 type: "jpeg",
