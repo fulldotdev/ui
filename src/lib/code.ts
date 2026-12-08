@@ -14,7 +14,7 @@ type Node = {
 // The colors in a style attribute, such as color and --shiki-dark.
 const colors = (style: unknown) =>
   Object.fromEntries(
-    String(style ?? "")
+    (typeof style === "string" ? style : "")
       .toLowerCase()
       .split(";")
       .map((part) => part.split(":").map((value) => value.trim()))

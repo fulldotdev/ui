@@ -1,52 +1,15 @@
 /** @type {import("prettier").Config} */
-// shadcn/ui's prettier.config.cjs, plus Astro support and the astro, schemas,
-// layouts, blocks and catch-all "@/" import groups.
+// Oxfmt formats everything except Liquid, which only Shopify's Prettier plugin
+// reads. `check` and `fix` run Prettier on .liquid files only.
 module.exports = {
-  endOfLine: "lf",
-  semi: false,
-  singleQuote: false,
-  tabWidth: 2,
-  trailingComma: "es5",
+  plugins: ["@shopify/prettier-plugin-liquid"],
   printWidth: 80,
-  importOrder: [
-    "^(react/(.*)$)|^(react$)",
-    "^(next/(.*)$)|^(next$)",
-    "^(astro/(.*)$)|^(astro:.*$)|^(astro$)",
-    "<THIRD_PARTY_MODULES>",
-    "",
-    "^@workspace/(.*)$",
-    "",
-    "^types$",
-    "^@/types/(.*)$",
-    "^@/config/(.*)$",
-    "^@/schemas/(.*)$",
-    "^@/lib/(.*)$",
-    "^@/hooks/(.*)$",
-    "^@/layouts/(.*)$",
-    "^@/components/blocks/(.*)$",
-    "^@/components/ui/(.*)$",
-    "^@/components/(.*)$",
-    "^@/registry/(.*)$",
-    "^@/styles/(.*)$",
-    "^@/app/(.*)$",
-    "^@/www/(.*)$",
-    "^@/(.*)$",
-    "",
-    "^[./]",
-  ],
-  importOrderParserPlugins: ["typescript", "jsx", "decorators-legacy"],
-  plugins: [
-    "@shopify/prettier-plugin-liquid",
-    "prettier-plugin-astro",
-    "@ianvs/prettier-plugin-sort-imports",
-    "prettier-plugin-tailwindcss",
-  ],
-  tailwindStylesheet: "src/styles/global.css",
-  tailwindFunctions: ["cn", "cva"],
+  semi: false,
+  trailingComma: "es5",
   overrides: [
-    { files: "*.astro", options: { parser: "astro" } },
     {
-      files: "liquid/**/*.{liquid,css,js}",
+      // Shopify theme style, as in .oxfmtrc.jsonc.
+      files: "liquid/**/*.liquid",
       options: {
         semi: true,
         singleQuote: true,

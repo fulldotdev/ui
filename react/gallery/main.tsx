@@ -1,10 +1,9 @@
-import { StrictMode, useEffect } from "react"
 import { useTheme } from "next-themes"
+import { StrictMode, useEffect } from "react"
 import { createRoot } from "react-dom/client"
 
 import { ThemeProvider } from "@/components/ui/theme-toggle"
 import { TooltipProvider } from "@/components/ui/tooltip"
-
 import "@/styles/globals.css"
 
 import { App } from "./app"

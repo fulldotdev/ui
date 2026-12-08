@@ -1,5 +1,5 @@
-import * as React from "react"
 import { ArrowRightIcon } from "lucide-react"
+import * as React from "react"
 
 import { Badge } from "@/components/ui/badge"
 import { Icon } from "@/components/ui/icon"

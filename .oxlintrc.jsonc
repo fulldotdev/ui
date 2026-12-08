@@ -1,0 +1,82 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  // The Astro template's config, so installed items pass a site's lint
+  // unchanged. Oxlint lints all code, also the frontmatter and scripts of
+  // .astro files; ESLint lints their markup, see eslint.config.js. Its
+  // type-aware rules skip .astro files, so promises in .astro frontmatter go
+  // unchecked.
+  "options": {
+    "typeAware": true,
+    "denyWarnings": true,
+    "reportUnusedDisableDirectives": "error",
+    // eslint-disable comments are for the ESLint rules on .astro markup.
+    "respectEslintDisableDirectives": false,
+  },
+  "plugins": ["typescript", "unicorn", "oxc"],
+  "env": { "browser": true, "node": true },
+  "categories": { "correctness": "error" },
+  "ignorePatterns": [
+    "public/r",
+    "liquid/assets/data-slot-*.js",
+    // Files a site installs as they are, which the site's own checks cover.
+    "registry/site",
+  ],
+  "rules": {
+    "typescript/no-floating-promises": [
+      "error",
+      {
+        // node:test runs top-level tests itself.
+        "allowForKnownSafeCalls": [
+          { "from": "package", "package": "node:test", "name": ["test"] },
+        ],
+      },
+    ],
+    "typescript/no-misused-promises": "error",
+    // A site installs whole components, so tools such as knip can only tell
+    // which ones it uses when components import each other through index.ts.
+    "no-restricted-imports": [
+      "error",
+      {
+        "patterns": [
+          {
+            "regex": "^@/components/ui/[^/]+/",
+            "message": "Import another component through its index, and a file of the same component with ./",
+          },
+          {
+            "regex": "(^|/)\\.\\./",
+            "message": "Import through @/ instead of ../, and another component through its index",
+          },
+          {
+            "regex": "^@lucide/astro$",
+            "message": "Import each icon from @lucide/astro/icons/<name>: the package's index makes a site's dev server load all of them",
+          },
+        ],
+      },
+    ],
+  },
+  "overrides": [
+    {
+      // The React port, with the hooks rules of the shadcn/ui React templates.
+      "files": ["react/**/*.{ts,tsx}"],
+      "plugins": ["typescript", "unicorn", "oxc", "react"],
+      "rules": {
+        "react/rules-of-hooks": "error",
+        "react/exhaustive-deps": "error",
+      },
+    },
+    {
+      // Browser tests run code in the page: they rebuild helpers from their
+      // source there and wrap Storage methods to count writes.
+      "files": ["tests/browser/**"],
+      "rules": {
+        "typescript/no-implied-eval": "off",
+        "typescript/unbound-method": "off",
+      },
+    },
+    {
+      // The React gallery and its build read from the repository.
+      "files": ["react/gallery/**", "react/vite.config.ts"],
+      "rules": { "no-restricted-imports": "off" },
+    },
+  ],
+}

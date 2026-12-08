@@ -1,6 +1,6 @@
-import * as React from "react"
 import { cn } from "cn"
 import { StarIcon } from "lucide-react"
+import * as React from "react"
 
 function Rating({
   className,

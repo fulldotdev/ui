@@ -1,6 +1,6 @@
-import * as React from "react"
 import { cn } from "cn"
 import * as lucide from "lucide-react"
+import * as React from "react"
 import * as simpleIcons from "simple-icons"
 import type { SimpleIcon } from "simple-icons"
 

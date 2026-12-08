@@ -1,5 +1,5 @@
-import * as React from "react"
 import { CheckIcon } from "lucide-react"
+import * as React from "react"
 
 import { placeholderImage } from "@/lib/placeholder-image"
 import { buttonVariants } from "@/components/ui/button"

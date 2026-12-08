@@ -3,6 +3,7 @@
 // Input is the plain `shadcn build` output, output goes to public/r.
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs"
 
+import { formatRegistryFile } from "./format-registry.mjs"
 import {
   buildsMenuColor,
   createStyleMaps,
@@ -34,6 +35,8 @@ const files = [
   ...registry.items.map((item) => `${item.name}.json`),
 ]
 const errors = []
+// Where a file lands in a site; ~/ is the site's root.
+const sitePath = (file) => file.target?.replace(/^~\//, "") ?? file.path
 
 for (const style of STYLES) {
   const styleMap = maps[style]
@@ -41,7 +44,7 @@ for (const style of STYLES) {
   rmSync(dir, { recursive: true, force: true })
   mkdirSync(dir, { recursive: true })
 
-  for (const file of files) {
+  const build = async (file) => {
     const raw = readFileSync(`${input}/${file}`, "utf8")
     const item = JSON.parse(raw)
     // `shadcn init <url>` writes the base item's style to components.json.
@@ -50,12 +53,16 @@ for (const style of STYLES) {
     }
     for (const entry of item.files ?? []) {
       if (typeof entry.content !== "string") continue
-      entry.content = transformSource(
-        entry.content,
-        styleMap,
-        known,
-        style,
-        buildsMenuColor(entry.path) ? "default" : undefined
+      // Formatted as the site formats it, see format-registry.mjs.
+      entry.content = await formatRegistryFile(
+        sitePath(entry),
+        transformSource(
+          entry.content,
+          styleMap,
+          known,
+          style,
+          buildsMenuColor(entry.path) ? "default" : undefined
+        )
       )
       for (const token of new Set(leftovers(entry.content))) {
         errors.push(`${style}: ${entry.path} still has ${token}`)
@@ -66,6 +73,7 @@ for (const style of STYLES) {
       JSON.stringify(item, null, 2) + (raw.endsWith("\n") ? "\n" : "")
     writeFileSync(`${dir}/${file}`, json)
   }
+  await Promise.all(files.map(build))
 }
 
 if (errors.length) {

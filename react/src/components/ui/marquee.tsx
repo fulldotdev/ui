@@ -1,11 +1,11 @@
 "use client"
 
-import * as React from "react"
 import { type VariantProps } from "class-variance-authority"
 import { cn } from "cn"
 import AutoScroll from "embla-carousel-auto-scroll"
 import useEmblaCarousel from "embla-carousel-react"
 import { PauseIcon, PlayIcon } from "lucide-react"
+import * as React from "react"
 
 import { buttonVariants } from "@/components/ui/button"
 

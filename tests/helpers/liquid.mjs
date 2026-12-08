@@ -6,7 +6,7 @@ import { resolve } from "node:path"
 export async function registryServer() {
   let origin
   const requests = []
-  const server = createServer(async (request, response) => {
+  const serve = async (request, response) => {
     try {
       const name = request.url.split("/").at(-1)
       if (!/^[a-z-]+\.json$/.test(name)) throw new Error("Invalid item")
@@ -22,6 +22,9 @@ export async function registryServer() {
     } catch {
       response.writeHead(404).end()
     }
+  }
+  const server = createServer((request, response) => {
+    void serve(request, response)
   })
   await new Promise((done) => server.listen(0, "127.0.0.1", done))
   origin = `http://127.0.0.1:${server.address().port}`
@@ -129,7 +132,7 @@ export async function renderFixture(theme) {
 
 export async function fixtureServer(theme) {
   const html = await renderFixture(theme)
-  const server = createServer(async (request, response) => {
+  const serve = async (request, response) => {
     try {
       if (request.url === "/") {
         response.setHeader("content-type", "text/html")
@@ -146,6 +149,9 @@ export async function fixtureServer(theme) {
     } catch {
       response.writeHead(404).end()
     }
+  }
+  const server = createServer((request, response) => {
+    void serve(request, response)
   })
   await new Promise((done) => server.listen(0, "127.0.0.1", done))
   return {

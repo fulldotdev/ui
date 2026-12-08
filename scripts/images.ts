@@ -59,13 +59,13 @@ async function inspect(path: string): Promise<Task | undefined> {
   if (!extra.includes(path) && !photoExtensions.includes(ext)) return
   const {
     format,
-    width = 0,
-    height = 0,
+    width,
+    height,
     pages = 1,
   } = await sharp(path)
     .metadata()
-    .catch((error: unknown) => {
-      throw new Error(`${path}: ${error}`, { cause: error })
+    .catch((error: Error) => {
+      throw new Error(`${path}: ${error.message}`, { cause: error })
     })
   if (pages > 1) return
   const oversized = Math.max(width, height) > maxSize
@@ -119,7 +119,7 @@ const escape = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")
 // Matches text in which any character but / may be URL-encoded, in either
 // case, as Markdown writes my photo.jpg as my%20photo.jpg.
 const encodable = (text: string) =>
-  [...text]
+  Array.from(text)
     .map((char) => {
       if (char === "/") return char
       const bytes = [...new TextEncoder().encode(char)]

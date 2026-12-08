@@ -54,7 +54,7 @@ export function App() {
   }, [])
   React.useEffect(() => {
     let current = true
-    load(route).then((next) => {
+    void load(route).then((next) => {
       if (current) setPreview({ ...next, route })
     })
     return () => {

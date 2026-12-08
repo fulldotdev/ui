@@ -3,6 +3,7 @@
 import assert from "node:assert/strict"
 import { existsSync, readdirSync, readFileSync } from "node:fs"
 import { test } from "node:test"
+
 import { STYLES } from "#styles"
 
 const read = (path) =>
@@ -32,6 +33,7 @@ const extras = [
   "video",
 ]
 const react = json("react/registry.json")
+/** @type {Set<string>} */
 const reactNames = new Set(react.items.map((item) => item.name))
 
 test("the Astro docs keep their original addresses", () => {

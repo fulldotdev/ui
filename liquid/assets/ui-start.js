@@ -2,6 +2,7 @@ import { controls } from '@fulldev/controls';
 import { createLifecycle, deferred } from '@fulldev/lifecycle';
 import { initializeAutoplayVideo, initializeMotionPause } from '@fulldev/motion';
 
+/** @type {[string, () => Promise<any>, string][]} */
 const simple = [
   ['accordion', () => import('@data-slot/accordion'), 'createAccordion'],
   ['tabs', () => import('@data-slot/tabs'), 'createTabs'],

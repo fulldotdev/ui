@@ -125,6 +125,8 @@ export default defineConfig({
       provider: fontProviders.fontsource(),
       name: "Geist Mono",
       cssVariable: "--font-mono",
+      // Without it, the metric fallback is a sans-serif font.
+      fallbacks: ["monospace"],
     },
   ],
   integrations: [

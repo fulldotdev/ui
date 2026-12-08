@@ -1,7 +1,7 @@
 "use client"
 
-import * as React from "react"
 import { cn } from "cn"
+import * as React from "react"
 
 import { useCarousel } from "@/components/ui/carousel"
 

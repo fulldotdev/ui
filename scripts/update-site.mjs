@@ -57,8 +57,8 @@ const run = (cmd, args, cwd, options = {}) =>
 const git = (args, cwd) => run("git", args, cwd)
 
 // Exact comparison, apart from line endings and surrounding blank lines.
-// Formatting differences are handled by formatting with the site's Prettier
-// first; without it a file is custom, which is the safe side.
+// Formatting differences are handled by formatting with the site's formatter
+// first; without one a file is custom, which is the safe side.
 const same = (a, b) =>
   a.replace(/\r\n/g, "\n").trim() === b.replace(/\r\n/g, "\n").trim()
 
@@ -76,7 +76,7 @@ const lineDiff = (a, b) => {
 // every install got the vega output at public/r/{name}.json, which Netlify now
 // serves from public/r/styles/base-vega; git keeps the history of both paths.
 const builtPaths = (name, style) => [
-  `public/r/styles/${/^base-/.test(style ?? "") ? style : "base-vega"}/${name}.json`,
+  `public/r/styles/${style?.startsWith("base-") ? style : "base-vega"}/${name}.json`,
   `public/r/${name}.json`,
 ]
 
@@ -131,11 +131,22 @@ const createHistory = (ui) => {
   }
 }
 
-// Format with the site's Prettier config, so comparisons ignore formatting.
+// The site's formatter with its own config: Oxfmt on sites from the current
+// Astro template, Prettier on older ones. Both read stdin with
+// --stdin-filepath and skip the paths their config ignores.
+const FORMATTERS = [
+  { name: "Oxfmt", bin: "oxfmt", write: ["--no-error-on-unmatched-pattern"] },
+  { name: "Prettier", bin: "prettier", write: ["--write", "--ignore-unknown"] },
+]
+
+// Format like the site, so comparisons ignore formatting.
 const createFormat = (cwd) => {
-  const bin = path.join(cwd, "node_modules/.bin/prettier")
+  const formatter = FORMATTERS.map((f) => ({
+    ...f,
+    bin: path.join(cwd, "node_modules/.bin", f.bin),
+  })).find((f) => fs.existsSync(f.bin))
   const cache = new Map()
-  // Without Prettier, files that differ only in formatting count as custom.
+  // Without a formatter, files that differ only in formatting count as custom.
   let warned = false
   const warn = (reason) => {
     if (warned) return
@@ -145,8 +156,8 @@ const createFormat = (cwd) => {
     )
   }
   const format = (text, file) => {
-    if (!fs.existsSync(bin)) {
-      warn("No Prettier in node_modules")
+    if (!formatter) {
+      warn("No Oxfmt or Prettier in node_modules")
       return text
     }
     const key = `${file}\0${text}`
@@ -154,19 +165,24 @@ const createFormat = (cwd) => {
       try {
         cache.set(
           key,
-          run(bin, ["--stdin-filepath", path.join(cwd, file)], cwd, {
+          run(formatter.bin, ["--stdin-filepath", path.join(cwd, file)], cwd, {
             input: text,
             stdio: ["pipe", "pipe", "pipe"],
           })
         )
       } catch (error) {
-        warn(`Prettier failed on ${file}: ${error.stderr?.split("\n")[0]}`)
+        warn(
+          `${formatter.name} failed on ${file}: ${error.stderr?.split("\n").find(Boolean)}`
+        )
         cache.set(key, text)
       }
     }
     return cache.get(key)
   }
-  format.bin = fs.existsSync(bin) ? bin : null
+  // Formats files in place, as the site's own fix script would.
+  format.write = formatter
+    ? (files) => run(formatter.bin, [...formatter.write, ...files], cwd)
+    : null
   return format
 }
 
@@ -204,7 +220,7 @@ export const classify = ({ cwd = process.cwd(), ui = UI } = {}) => {
     // file it gains later still reaches the site.
     if (
       (ITEM_TYPES.includes(item.type) &&
-        present.some((f) => /^src\/components\//.test(sitePath(f)))) ||
+        present.some((f) => sitePath(f).startsWith("src/components/"))) ||
       (item.type === "registry:file" && present.includes(item.files[0]))
     ) {
       installed.push(item.name)
@@ -260,7 +276,7 @@ const shadcnAdd = ({ cwd, items }) => {
   const config = JSON.parse(fs.readFileSync(file, "utf8"))
   config.registries = {
     ...config.registries,
-    "@fulldev": /^base-/.test(config.style ?? "")
+    "@fulldev": config.style?.startsWith("base-")
       ? "https://ui.full.dev/r/styles/{style}/{name}.json"
       : "https://ui.full.dev/r/{name}.json",
   }
@@ -440,9 +456,9 @@ export const update = ({
   const touched = [...changed(cwd), ...report.added].filter(
     (f) => !LOCKFILES.has(f)
   )
-  if (format.bin && touched.length) {
+  if (format.write && touched.length) {
     try {
-      run(format.bin, ["--write", "--ignore-unknown", ...touched], cwd)
+      format.write(touched)
     } catch {
       // Formatting is a convenience; the report still lists every file.
     }

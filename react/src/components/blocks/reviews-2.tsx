@@ -1,5 +1,5 @@
-import * as React from "react"
 import { QuoteIcon } from "lucide-react"
+import * as React from "react"
 
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { Rating } from "@/components/ui/rating"

@@ -11,6 +11,7 @@ import {
 import { tmpdir } from "node:os"
 import { resolve } from "node:path"
 import { test } from "node:test"
+
 import { install, registryServer } from "#liquid-fixture"
 
 const json = async (path) => JSON.parse(await readFile(path, "utf8"))

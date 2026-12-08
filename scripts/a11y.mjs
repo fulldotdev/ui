@@ -118,10 +118,7 @@ const close = async () => {
   await browser?.close().catch(() => {})
   await new Promise((done) => server.close(() => done()))
 }
-process.once("SIGINT", async () => {
-  await close()
-  process.exit(130)
-})
+process.once("SIGINT", () => void close().finally(() => process.exit(130)))
 
 try {
   try {
