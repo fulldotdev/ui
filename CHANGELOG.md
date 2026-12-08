@@ -1,5 +1,11 @@
 # Fulldev UI
 
+## 0.28.4
+
+### Patch Changes
+
+- [#364](https://github.com/fulldotdev/ui/pull/364) [`bffb76c`](https://github.com/fulldotdev/ui/commit/bffb76c9df363c36a5971c078340bc5a441b1bb2) Thanks [@silveltman](https://github.com/silveltman)! - `og` hides embeds from other sites, such as a Vimeo or YouTube video, which cannot load while it draws, so the card shows what lies behind them instead of a white error page.
+
 ## 0.28.3
 
 ### Patch Changes
