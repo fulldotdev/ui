@@ -18,7 +18,17 @@ packageExtensions:
     peerDependencies:
       "@types/react": "*"
 
+# Vite+ runs format, lint and type-aware checks, and its core replaces Vite for
+# every package, Astro and the React gallery included.
+catalog:
+  vite: npm:@voidzero-dev/vite-plus-core@8.4.0
+  vite-plus: 1.9.0
+
 overrides:
+  vite@*: "catalog:"
+  # Oxlint 1.97 reports impure calls in memo() components (oxc-project/oxc#30562),
+  # which Vite+ 1.9.0's Oxlint 1.96 misses. Drop with the next Vite+ release.
+  "vite-plus>oxlint": 1.97.0
   # favilib 1.0.5 (via astro-favicons, docs site only) pins sharp ^0.33.5,
   # which is vulnerable below 0.35.4. It only uses resize and metadata, which
   # work the same in 0.35.

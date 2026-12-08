@@ -6,7 +6,7 @@ import { createHash } from "node:crypto"
 import { readFileSync, writeFileSync } from "node:fs"
 import { resolve } from "node:path"
 import { fileURLToPath } from "node:url"
-import { format } from "oxfmt"
+import { format } from "vite-plus/fmt"
 
 const root = resolve("liquid")
 const read = (path) => readFileSync(resolve(root, path), "utf8")

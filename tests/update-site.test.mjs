@@ -148,26 +148,62 @@ test("a release from a merged branch counts, also when the merge replaced it", (
   assert.equal(files.find((f) => f.file === BOX).status, "old")
 })
 
-// Sites from the current Astro template format with Oxfmt, older ones with
-// Prettier; each with its own config.
-for (const [formatter, config] of [
-  ["oxfmt", ".oxfmtrc.json"],
-  ["prettier", ".prettierrc.json"],
+// Sites from the current Astro template format with Vite+, older ones with
+// Oxfmt or Prettier; each with its own config and ignores. Oxfmt is the one
+// Vite+ runs.
+for (const { formatter, bin, config } of [
+  {
+    formatter: "vp",
+    bin: "../node_modules/.bin/vp",
+    config: (ignore) => ({
+      "vite.config.ts": `export default { fmt: { semi: true, ignorePatterns: ${JSON.stringify(ignore)} } }\n`,
+    }),
+  },
+  {
+    formatter: "oxfmt",
+    bin: "../node_modules/vite-plus/node_modules/.bin/oxfmt",
+    config: (ignore) => ({
+      ".oxfmtrc.json": JSON.stringify({ semi: true, ignorePatterns: ignore }),
+    }),
+  },
+  {
+    formatter: "prettier",
+    bin: "../node_modules/.bin/prettier",
+    config: (ignore) => ({
+      ".prettierrc.json": JSON.stringify({ semi: true }),
+      ".prettierignore": ignore.map((line) => `${line}\n`).join(""),
+    }),
+  },
 ]) {
-  test(`a file in the site's ${formatter} format is not custom`, () => {
+  const formatterSite = (ignore) => {
     const site = createSite({
       [UTILS_FILE]: UTILS.replace("\n", ";\n"),
-      [config]: JSON.stringify({ semi: true }),
+      ...config(ignore),
+      // Vite+ only runs in a package.
+      "package.json": "{}\n",
     })
-    assert.equal(status(site)[UTILS_FILE], "custom")
     fs.mkdirSync(path.join(site, "node_modules/.bin"), { recursive: true })
     fs.symlinkSync(
-      fileURLToPath(
-        new URL(`../node_modules/.bin/${formatter}`, import.meta.url)
-      ),
+      fileURLToPath(new URL(bin, import.meta.url)),
       path.join(site, "node_modules/.bin", formatter)
     )
-    assert.equal(status(site)[UTILS_FILE], "current")
+    return site
+  }
+
+  test(`a file in the site's ${formatter} format is not custom`, () => {
+    const site = formatterSite([])
+    fs.rmSync(path.join(site, "node_modules"), { recursive: true })
+    assert.equal(status(site)[UTILS_FILE], "custom")
+    assert.equal(status(formatterSite([]))[UTILS_FILE], "current")
+  })
+
+  // The site never formats an ignored file, so its format is a site edit,
+  // also when the site's path goes through a symlink.
+  test(`a file the site's ${formatter} ignores is custom`, () => {
+    const site = formatterSite([UTILS_FILE])
+    const link = `${site}-link`
+    fs.symlinkSync(site, link)
+    assert.equal(status(link)[UTILS_FILE], "custom")
   })
 }
 

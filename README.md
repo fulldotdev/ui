@@ -96,11 +96,11 @@ vp run check         # the source checks every Ready PR runs
 vp run test:unit     # the tests in tests, which Ready PRs also run
 vp run fix           # formatting and lint fixes
 pnpm images          # converts source photos in src to WebP
-pnpm ui:add @shadcn/card  # installs with the shadcn CLI, then runs Oxfmt
+pnpm ui:add @shadcn/card  # installs with the shadcn CLI, then runs vp fmt
 pnpm registry:build  # regenerates public/r after registry changes
 ```
 
-`vp run check` runs Oxfmt (and Prettier for Liquid), Oxlint, ESLint for the markup of `.astro` files, knip, TypeScript and `astro check`, the source photo check, and, specific to this registry, `registry:check` (the committed `public/r` must match a fresh build). `vp run test:unit` runs the tests in `tests`.
+`vp run check` runs `vp check` (format and type-aware lint, configured in `vite.config.ts`), Prettier for Liquid, ESLint for the markup of `.astro` files, knip, TypeScript and `astro check`, the source photo check, and, specific to this registry, `registry:check` (the committed `public/r` must match a fresh build). `vp run test:unit` runs the tests in `tests`.
 
 `vp run og` regenerates the per-page Open Graph screenshots in `public/og/`.
 Run it after changing a page's opening content and commit the JPEGs. It

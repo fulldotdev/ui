@@ -1,16 +1,13 @@
-// Formats a built registry file with this repository's Oxfmt config, the
-// Astro template's, so an installed file is what the site's own formatter
-// makes of it. Filling in cn-* placeholders leaves classes unsorted; the
-// registry tests check that sorting them does not change what cn() keeps.
-import { readFileSync } from "node:fs"
-import { format } from "oxfmt"
-import ts from "typescript"
+// Formats a built registry file with the formatter of `vp fmt` and its config
+// in vite.config.ts, the Astro template's, so an installed file is what the
+// site's own formatter makes of it. Filling in cn-* placeholders leaves
+// classes unsorted; the registry tests check that sorting them does not change
+// what cn() keeps.
+import { format } from "vite-plus/fmt"
 
-const config = ts.parseConfigFileTextToJson(
-  ".oxfmtrc.jsonc",
-  readFileSync(new URL("../.oxfmtrc.jsonc", import.meta.url), "utf8")
-).config
-delete config.$schema
+import viteConfig from "#vite-config"
+
+const config = { ...viteConfig.fmt }
 delete config.ignorePatterns
 
 // Many files are the same in every style, so each is formatted once.

@@ -1,5 +1,5 @@
 /** @type {import("prettier").Config} */
-// Oxfmt formats everything except Liquid, which only Shopify's Prettier plugin
+// Vite+ formats everything except Liquid, which only Shopify's Prettier plugin
 // reads. `check` and `fix` run Prettier on .liquid files only.
 module.exports = {
   plugins: ["@shopify/prettier-plugin-liquid"],
@@ -8,7 +8,7 @@ module.exports = {
   trailingComma: "es5",
   overrides: [
     {
-      // Shopify theme style, as in .oxfmtrc.jsonc.
+      // Shopify theme style, as in vite.config.ts.
       files: "liquid/**/*.liquid",
       options: {
         semi: true,
