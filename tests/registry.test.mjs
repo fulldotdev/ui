@@ -3,6 +3,10 @@
 import assert from "node:assert/strict"
 import { readFileSync } from "node:fs"
 import { test } from "node:test"
+import { cn } from "cn"
+import { transformMenu } from "shadcn/utils"
+
+import { formatRegistryFile } from "#format-registry"
 import {
   applyMenuColor,
   buildsMenuColor,
@@ -13,7 +17,6 @@ import {
   STYLES,
   transformSource,
 } from "#styles"
-import { transformMenu } from "shadcn/utils"
 
 const read = (path) =>
   readFileSync(new URL(`../${path}`, import.meta.url), "utf8")
@@ -25,23 +28,44 @@ const { maps, known } = createStyleMaps((path) =>
 )
 const registry = json("registry.json")
 
-test("installed files match the docs rendering in every style", () => {
+// Class lists: double-quoted strings with a space. Formatting sorts the
+// classes in them but keeps them in the same order in the file.
+const classLists = (source) =>
+  [...source.matchAll(/"([^"\n]*)"/g)]
+    .map(([, text]) => text)
+    .filter((text) => text.includes(" "))
+const merged = (classes) => new Set(cn(classes).split(" "))
+
+test("installed files match the docs rendering in every style", async () => {
   for (const style of STYLES) {
     for (const item of registry.items) {
       const built = json(`public/r/styles/base-${style}/${item.name}.json`)
       for (const [index, file] of (item.files ?? []).entries()) {
-        const expected = transformSource(
+        const docs = transformSource(
           read(file.path),
           maps[style],
           known,
           style,
           buildsMenuColor(file.path) ? "default" : undefined
         )
+        const installed = built.files[index].content
+        const message = `${style}: ${file.path} differs between the docs and the install`
+        // Installs are the docs rendering, formatted as a site formats it...
         assert.equal(
-          built.files[index].content,
-          expected,
-          `${style}: ${file.path} differs between the docs and the install`
+          installed,
+          await formatRegistryFile(
+            (file.target ?? file.path).replace(/^~\//, ""),
+            docs
+          ),
+          message
         )
+        // ...and sorting the classes does not change what cn() keeps.
+        const before = classLists(docs)
+        const after = classLists(installed)
+        assert.equal(after.length, before.length, message)
+        for (const [i, classes] of before.entries()) {
+          assert.deepEqual(merged(after[i]), merged(classes), message)
+        }
       }
     }
   }
@@ -169,7 +193,7 @@ test("no item writes into the project's stylesheet folder", () => {
   for (const item of registry.items) {
     for (const file of item.files ?? []) {
       assert.ok(
-        !/^src\/styles\//.test(file.target ?? file.path),
+        !(file.target ?? file.path).startsWith("src/styles/"),
         `${item.name} ships ${file.target ?? file.path}; use cssVars or css instead`
       )
     }

@@ -92,15 +92,15 @@ Requires Node 24 (`.node-version`), pnpm 12 and [Vite+](https://viteplus.dev) (`
 pnpm install         # frozen lockfile in CI and on Netlify
 pnpm dev             # docs site at http://127.0.0.1:4321
 vp run build         # builds the docs and the React previews
-vp run check  # the source checks every Ready PR runs
+vp run check         # the source checks every Ready PR runs
 vp run test:unit     # the tests in tests, which Ready PRs also run
-vp run fix    # Prettier and ESLint fixes
+vp run fix           # formatting and lint fixes
 pnpm images          # converts source photos in src to WebP
-pnpm ui:add @shadcn/card  # installs with the shadcn CLI, then runs Prettier
+pnpm ui:add @shadcn/card  # installs with the shadcn CLI, then runs Oxfmt
 pnpm registry:build  # regenerates public/r after registry changes
 ```
 
-`vp run check` runs Prettier, TypeScript and `astro check`, ESLint, knip, the source photo check, and, specific to this registry, `registry:check` (the committed `public/r` must match a fresh build). `vp run test:unit` runs the tests in `tests`.
+`vp run check` runs Oxfmt (and Prettier for Liquid), Oxlint, ESLint for the markup of `.astro` files, knip, TypeScript and `astro check`, the source photo check, and, specific to this registry, `registry:check` (the committed `public/r` must match a fresh build). `vp run test:unit` runs the tests in `tests`.
 
 `vp run og` regenerates the per-page Open Graph screenshots in `public/og/`.
 Run it after changing a page's opening content and commit the JPEGs. It

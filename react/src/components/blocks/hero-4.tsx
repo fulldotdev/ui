@@ -1,6 +1,6 @@
-import * as React from "react"
 import { cn } from "cn"
 import { CheckIcon } from "lucide-react"
+import * as React from "react"
 
 import { buttonVariants } from "@/components/ui/button"
 import { Section, SectionContainer } from "@/components/ui/section"

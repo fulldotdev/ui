@@ -1,6 +1,5 @@
 "use client"
 
-import * as React from "react"
 import { cn } from "cn"
 import {
   ArrowLeftIcon,
@@ -10,6 +9,7 @@ import {
   CopyIcon,
   ExternalLinkIcon,
 } from "lucide-react"
+import * as React from "react"
 import { siClaude, siCursor, siMarkdown, type SimpleIcon } from "simple-icons"
 
 import { Button, buttonVariants } from "@/components/ui/button"
@@ -132,7 +132,9 @@ function Doc1CodeBlock({
       <button
         type="button"
         aria-label={label}
-        onClick={() => copy(pre.current?.textContent?.replace(/\n$/, "") ?? "")}
+        onClick={() =>
+          void copy(pre.current?.textContent?.replace(/\n$/, "") ?? "")
+        }
         className="absolute top-3 right-3 z-10 inline-flex size-8 items-center justify-center rounded-md border bg-background text-muted-foreground shadow-sm transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring [&_svg]:size-4"
       >
         {copied ? <CheckIcon /> : <CopyIcon />}
@@ -247,7 +249,7 @@ function Doc1({
                   variant="outline"
                   size="xs"
                   aria-label={labels.copyMarkdown}
-                  onClick={() => copy(copyButton.source)}
+                  onClick={() => void copy(copyButton.source)}
                 >
                   {copied ? (
                     <CheckIcon className="size-3.5" />

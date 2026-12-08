@@ -25,8 +25,11 @@ function styles(style: string): Plugin {
   // Translucent menus take these classes in the browser, see gallery/preset.ts.
   const translucent = maps[style]["cn-menu-translucent"] ?? ""
   const writeClasses = () => {
-    const transformed = readdirSync(source, { recursive: true })
-      .filter((path) => /\.tsx?$/.test(String(path)))
+    const transformed = readdirSync(source, {
+      recursive: true,
+      encoding: "utf8",
+    })
+      .filter((path) => /\.tsx?$/.test(path))
       .sort()
       .map((path) =>
         transformSource(

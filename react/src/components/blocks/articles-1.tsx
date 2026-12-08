@@ -1,5 +1,5 @@
-import * as React from "react"
 import { cn } from "cn"
+import * as React from "react"
 
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import {

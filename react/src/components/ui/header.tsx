@@ -1,6 +1,6 @@
-import * as React from "react"
 import { cva, type VariantProps } from "class-variance-authority"
 import { cn } from "cn"
+import * as React from "react"
 
 const headerVariants = cva(
   "cn-header relative z-50 flex w-full items-center gap-4",

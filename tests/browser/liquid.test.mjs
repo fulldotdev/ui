@@ -3,8 +3,9 @@ import { mkdtemp, rm } from "node:fs/promises"
 import { tmpdir } from "node:os"
 import { resolve } from "node:path"
 import { after, before, test } from "node:test"
-import { fixtureServer, install, registryServer } from "#liquid-fixture"
 import { chromium, firefox, webkit } from "playwright"
+
+import { fixtureServer, install, registryServer } from "#liquid-fixture"
 
 let theme, server
 before(async () => {

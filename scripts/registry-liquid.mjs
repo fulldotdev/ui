@@ -6,7 +6,7 @@ import { createHash } from "node:crypto"
 import { readFileSync, writeFileSync } from "node:fs"
 import { resolve } from "node:path"
 import { fileURLToPath } from "node:url"
-import { format } from "prettier"
+import { format } from "oxfmt"
 
 const root = resolve("liquid")
 const read = (path) => readFileSync(resolve(root, path), "utf8")
@@ -30,13 +30,13 @@ const primitives = Object.fromEntries(
 const focus = {
   "focus-ring": "0 0 0 3px color-mix(in oklch, var(--ring) 50%, transparent)",
 }
-write(
-  "assets/ui-tokens.css",
-  await format(
-    `/* Generated from the shared neutral palette and Liquid primitives. */\n:root {\n  color-scheme: light;\n\n${declarations({ ...palette.light, ...primitives, ...focus })}\n}\n.dark {\n  color-scheme: dark;\n\n${declarations({ ...palette.dark, ...focus })}\n}\n`,
-    { parser: "css", singleQuote: true, printWidth: 120 }
-  )
+const tokens = await format(
+  "ui-tokens.css",
+  `/* Generated from the shared neutral palette and Liquid primitives. */\n:root {\n  color-scheme: light;\n\n${declarations({ ...palette.light, ...primitives, ...focus })}\n}\n.dark {\n  color-scheme: dark;\n\n${declarations({ ...palette.dark, ...focus })}\n}\n`,
+  { singleQuote: true, printWidth: 120 }
 )
+assert.deepEqual(tokens.errors, [], "ui-tokens.css")
+write("assets/ui-tokens.css", tokens.code)
 // A theme has no package manager, so the data-slot controllers ship as
 // unchanged copies of the ES modules of their packages in package.json.
 const dataSlotVersions = new Set()
@@ -68,6 +68,7 @@ for (const item of registry.items) {
     assert(dependency.startsWith(prefix), dependency)
     assert(names.has(dependency.slice(prefix.length, -5)), dependency)
   }
+  /** @type {Set<string>} */
   const slots = new Set()
   for (const file of item.files ?? []) {
     assert.equal(file.type, "registry:file")

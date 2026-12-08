@@ -81,7 +81,9 @@ const syncExamples = (items, root) => {
       .map((extension) => `src/${specifier.slice(2)}${extension}`)
       .find((path) => existsSync(root + path))
   const examples = folders.map((family) => {
+    /** @type {Set<string>} */
     const dependencies = new Set()
+    /** @type {Set<string>} */
     const registryDependencies = new Set()
     const files = readdirSync(dir + family)
       .sort()

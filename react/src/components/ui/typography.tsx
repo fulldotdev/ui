@@ -1,7 +1,7 @@
-import * as React from "react"
 import { mergeProps } from "@base-ui/react/merge-props"
 import { useRender } from "@base-ui/react/use-render"
 import { cn } from "cn"
+import * as React from "react"
 
 import "./typeset.css"
 

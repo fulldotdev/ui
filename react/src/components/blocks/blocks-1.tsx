@@ -1,6 +1,5 @@
 "use client"
 
-import * as React from "react"
 import { cn } from "cn"
 import {
   ArrowLeftIcon,
@@ -10,6 +9,7 @@ import {
   CopyIcon,
   ExternalLinkIcon,
 } from "lucide-react"
+import * as React from "react"
 import { siClaude, siCursor, siMarkdown, type SimpleIcon } from "simple-icons"
 
 import { Button, buttonVariants } from "@/components/ui/button"
@@ -161,7 +161,7 @@ function Blocks1({
                 variant="outline"
                 size="xs"
                 aria-label={labels.copyMarkdown}
-                onClick={() => copy(copyButton.source)}
+                onClick={() => void copy(copyButton.source)}
               >
                 {copied ? (
                   <CheckIcon className="size-3.5" />

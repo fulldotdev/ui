@@ -1,5 +1,6 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
+
 import { sanitizeEventUrls } from "#analytics-privacy"
 
 test("keeps page statistics without private URL details, including nested metadata", () => {
