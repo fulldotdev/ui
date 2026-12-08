@@ -134,7 +134,8 @@ const createHistory = (ui) => {
 // The site's formatter with its own config: Vite+ (`vp fmt`, configured in
 // vite.config.ts) on sites from the current Astro template, Oxfmt or Prettier
 // on older ones. Each reads stdin with --stdin-filepath and skips the paths
-// its config ignores.
+// its config ignores. That path is relative to the site: an absolute one
+// through a symlink, such as ~/projects, would bypass the ignores.
 const FORMATTERS = [
   {
     name: "Vite+",
@@ -175,7 +176,7 @@ const createFormat = (cwd) => {
           key,
           run(
             formatter.bin,
-            [...formatter.args, "--stdin-filepath", path.join(cwd, file)],
+            [...formatter.args, "--stdin-filepath", file],
             cwd,
             { input: text, stdio: ["pipe", "pipe", "pipe"] }
           )
