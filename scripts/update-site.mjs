@@ -131,10 +131,17 @@ const createHistory = (ui) => {
   }
 }
 
-// The site's formatter with its own config: Oxfmt on sites from the current
-// Astro template, Prettier on older ones. Both read stdin with
-// --stdin-filepath and skip the paths their config ignores.
+// The site's formatter with its own config: Vite+ (`vp fmt`, configured in
+// vite.config.ts) on sites from the current Astro template, Oxfmt or Prettier
+// on older ones. Each reads stdin with --stdin-filepath and skips the paths
+// its config ignores.
 const FORMATTERS = [
+  {
+    name: "Vite+",
+    bin: "vp",
+    args: ["fmt"],
+    write: ["--no-error-on-unmatched-pattern"],
+  },
   { name: "Oxfmt", bin: "oxfmt", write: ["--no-error-on-unmatched-pattern"] },
   { name: "Prettier", bin: "prettier", write: ["--write", "--ignore-unknown"] },
 ]
@@ -142,6 +149,7 @@ const FORMATTERS = [
 // Format like the site, so comparisons ignore formatting.
 const createFormat = (cwd) => {
   const formatter = FORMATTERS.map((f) => ({
+    args: [],
     ...f,
     bin: path.join(cwd, "node_modules/.bin", f.bin),
   })).find((f) => fs.existsSync(f.bin))
@@ -157,7 +165,7 @@ const createFormat = (cwd) => {
   }
   const format = (text, file) => {
     if (!formatter) {
-      warn("No Oxfmt or Prettier in node_modules")
+      warn("No Vite+, Oxfmt or Prettier in node_modules")
       return text
     }
     const key = `${file}\0${text}`
@@ -165,10 +173,12 @@ const createFormat = (cwd) => {
       try {
         cache.set(
           key,
-          run(formatter.bin, ["--stdin-filepath", path.join(cwd, file)], cwd, {
-            input: text,
-            stdio: ["pipe", "pipe", "pipe"],
-          })
+          run(
+            formatter.bin,
+            [...formatter.args, "--stdin-filepath", path.join(cwd, file)],
+            cwd,
+            { input: text, stdio: ["pipe", "pipe", "pipe"] }
+          )
         )
       } catch (error) {
         warn(
@@ -181,7 +191,12 @@ const createFormat = (cwd) => {
   }
   // Formats files in place, as the site's own fix script would.
   format.write = formatter
-    ? (files) => run(formatter.bin, [...formatter.write, ...files], cwd)
+    ? (files) =>
+        run(
+          formatter.bin,
+          [...formatter.args, ...formatter.write, ...files],
+          cwd
+        )
     : null
   return format
 }

@@ -3,8 +3,8 @@ import { defineConfig, globalIgnores } from "eslint/config"
 
 // ESLint lints the markup of .astro files, which Oxlint cannot read: the
 // Astro and accessibility rules of eslint-plugin-astro, as in the Astro
-// template, so installed items pass a site's lint unchanged. Oxlint lints all
-// code, see .oxlintrc.jsonc.
+// template, so installed items pass a site's lint unchanged. Vite+ lints all
+// code, see vite.config.ts.
 export default defineConfig([
   globalIgnores([
     "dist",

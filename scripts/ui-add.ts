@@ -1,5 +1,5 @@
 // Installs registry items with the official shadcn CLI, then formats the
-// project with its own Oxfmt config and ignores, as `vp run fix` does, so a
+// project with `vp fmt` and its config and ignores, as `vp run fix` does, so a
 // later format run leaves the installed files unchanged.
 //
 //   pnpm ui:add @shadcn/card @fulldev/button
@@ -47,4 +47,4 @@ const run = (command: string[]) => {
 }
 
 run(["dlx", "shadcn@latest", "add", ...args])
-if (!preview) run(["exec", "oxfmt"])
+if (!preview) run(["exec", "vp", "fmt"])

@@ -148,23 +148,39 @@ test("a release from a merged branch counts, also when the merge replaced it", (
   assert.equal(files.find((f) => f.file === BOX).status, "old")
 })
 
-// Sites from the current Astro template format with Oxfmt, older ones with
-// Prettier; each with its own config.
-for (const [formatter, config] of [
-  ["oxfmt", ".oxfmtrc.json"],
-  ["prettier", ".prettierrc.json"],
+// Sites from the current Astro template format with Vite+, older ones with
+// Oxfmt or Prettier; each with its own config. Oxfmt is the one Vite+ runs.
+for (const [formatter, bin, config, options] of [
+  [
+    "vp",
+    "../node_modules/.bin/vp",
+    "vite.config.ts",
+    "export default { fmt: { semi: true } }\n",
+  ],
+  [
+    "oxfmt",
+    "../node_modules/vite-plus/node_modules/.bin/oxfmt",
+    ".oxfmtrc.json",
+    JSON.stringify({ semi: true }),
+  ],
+  [
+    "prettier",
+    "../node_modules/.bin/prettier",
+    ".prettierrc.json",
+    JSON.stringify({ semi: true }),
+  ],
 ]) {
   test(`a file in the site's ${formatter} format is not custom`, () => {
     const site = createSite({
       [UTILS_FILE]: UTILS.replace("\n", ";\n"),
-      [config]: JSON.stringify({ semi: true }),
+      [config]: options,
+      // Vite+ only runs in a package.
+      "package.json": "{}\n",
     })
     assert.equal(status(site)[UTILS_FILE], "custom")
     fs.mkdirSync(path.join(site, "node_modules/.bin"), { recursive: true })
     fs.symlinkSync(
-      fileURLToPath(
-        new URL(`../node_modules/.bin/${formatter}`, import.meta.url)
-      ),
+      fileURLToPath(new URL(bin, import.meta.url)),
       path.join(site, "node_modules/.bin", formatter)
     )
     assert.equal(status(site)[UTILS_FILE], "current")
