@@ -1,5 +1,11 @@
 # Fulldev UI
 
+## 0.28.2
+
+### Patch Changes
+
+- [#360](https://github.com/fulldotdev/ui/pull/360) [`46f706f`](https://github.com/fulldotdev/ui/commit/46f706f7ddd95ffd60b8e9b6aa89e87538f6f8ca) Thanks [@silveltman](https://github.com/silveltman)! - Fulldev UI checks its code with Vite+, like the Astro template: the formatter and linter settings live in `vite.config.ts`, and installed items are unchanged. `update-site.mjs` compares with a site's own formatter: Vite+ (`vp fmt`) on sites from the current template, Oxfmt or Prettier on older ones.
+
 ## 0.28.1
 
 ### Patch Changes
