@@ -31,7 +31,7 @@
     },
     {
       "path": "src/components/ui/avatar/avatar-image.astro",
-      "content": "---\nimport type { ComponentProps } from \"astro/types\"\nimport { Image } from \"astro:assets\"\n\nimport { cn } from \"@/lib/utils\"\n\ntype Props = Partial<ComponentProps<typeof Image>>\n\nconst {\n  class: className,\n  alt = \"\",\n  width = 44,\n  height = 44,\n  sizes = \"44px\",\n  widths = [44, 88, 176],\n  ...props\n} = Astro.props\n---\n\n{props.src && (\n  <Image\n    data-slot=\"avatar-image\"\n    class={cn(\n      \"absolute inset-0 z-10 aspect-square size-full rounded-full object-cover\",\n      className\n    )}\n    alt={alt}\n    width={width}\n    height={height}\n    sizes={sizes}\n    widths={widths}\n    {...(props as any)}\n  />\n)}\n",
+      "content": "---\nimport type { ComponentProps } from \"astro/types\"\nimport {\n  Image,\n  type LocalImageProps,\n  type RemoteImageProps,\n} from \"astro:assets\"\n\nimport { cn } from \"@/lib/utils\"\n\ntype Props = Partial<ComponentProps<typeof Image>>\n\n// Image's props besides those set here. Densities cannot go with widths.\ntype Given = \"alt\" | \"width\" | \"height\" | \"widths\" | \"densities\"\ntype Rest = Omit<LocalImageProps, Given> | Omit<RemoteImageProps, Given>\n\nconst {\n  class: className,\n  alt = \"\",\n  width = 44,\n  height = 44,\n  sizes = \"44px\",\n  widths = [44, 88, 176],\n  ...props\n} = Astro.props\n---\n\n{props.src && (\n  <Image\n    data-slot=\"avatar-image\"\n    class={cn(\n      \"absolute inset-0 z-10 aspect-square size-full rounded-full object-cover\",\n      className\n    )}\n    alt={alt}\n    width={width}\n    height={height}\n    sizes={sizes}\n    widths={widths}\n    {...(props as Rest)}\n  />\n)}\n",
       "type": "registry:ui"
     },
     {
