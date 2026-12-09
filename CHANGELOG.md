@@ -1,5 +1,11 @@
 # Fulldev UI
 
+## 0.28.5
+
+### Patch Changes
+
+- [#366](https://github.com/fulldotdev/ui/pull/366) [`efc63b0`](https://github.com/fulldotdev/ui/commit/efc63b0258487c647906e005347c69674d085a8f) Thanks [@silveltman](https://github.com/silveltman)! - Components use real types instead of `any`, so sites can lint `any` as an error.
+
 ## 0.28.4
 
 ### Patch Changes
