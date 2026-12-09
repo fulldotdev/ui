@@ -1,5 +1,11 @@
 # Fulldev UI
 
+## 0.28.6
+
+### Patch Changes
+
+- [#368](https://github.com/fulldotdev/ui/pull/368) [`2707b45`](https://github.com/fulldotdev/ui/commit/2707b45365bf94aac4479704a6c737607ed48186) Thanks [@silveltman](https://github.com/silveltman)! - AvatarImage and LogoImage props are Image's own, without a cast: `densities` and, on LogoImage, a missing `alt` or a non-numeric `width` now fail type checking instead of the build.
+
 ## 0.28.5
 
 ### Patch Changes
