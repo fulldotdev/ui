@@ -117,6 +117,12 @@ export default defineConfig({
         },
       ],
       "typescript/no-misused-promises": "error",
+      // Fix the type instead of switching TypeScript off.
+      "typescript/no-explicit-any": "error",
+      "typescript/ban-ts-comment": [
+        "error",
+        { "ts-expect-error": true, "ts-ignore": true, "ts-nocheck": true },
+      ],
       // A site installs whole components, so tools such as knip can only tell
       // which ones it uses when components import each other through index.ts.
       "no-restricted-imports": [

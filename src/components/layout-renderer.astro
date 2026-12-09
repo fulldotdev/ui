@@ -8,6 +8,12 @@ import Example from "@/components/example.astro"
 
 type Props = CollectionEntry<"pages">
 
+type LayoutProps = {
+  global: CollectionEntry<"globals">["data"]
+  page: CollectionEntry<"pages">["data"]
+  headings: Awaited<ReturnType<typeof render>>["headings"]
+}
+
 const page = Astro.props
 const pageData = page.data
 const { Content, headings } = await render(page)
@@ -17,7 +23,9 @@ const globalData = global.data
 
 const layoutImports = import.meta.glob("../layouts/*.astro", { eager: true })
 const layoutPath = `../layouts/${pageData.type}.astro`
-const layoutImport = layoutImports[layoutPath] as { default?: any } | undefined
+const layoutImport = layoutImports[layoutPath] as
+  | { default?: (props: LayoutProps) => unknown }
+  | undefined
 const Layout = layoutImport?.default
 
 if (!Layout) throw new Error(`Add a layout for page type "${pageData.type}"`)

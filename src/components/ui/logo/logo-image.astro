@@ -1,6 +1,6 @@
 ---
 import type { HTMLAttributes } from "astro/types"
-import { Image } from "astro:assets"
+import { Image, type LocalImageProps } from "astro:assets"
 
 import { cn } from "@/lib/utils"
 
@@ -9,6 +9,9 @@ type Props = Omit<HTMLAttributes<"img">, "src"> & {
   srcLight?: ImageMetadata
   srcDark?: ImageMetadata
 }
+
+// Image's props besides those set here. Densities cannot go with widths.
+type Rest = Omit<LocalImageProps, "src" | "widths" | "densities">
 
 const { class: className, src, srcLight, srcDark, ...props } = Astro.props
 
@@ -23,7 +26,7 @@ const baseClasses = "w-auto shrink-0 h-6 object-contain"
       src={srcLight}
       sizes="200px"
       widths={[200]}
-      {...(props as any)}
+      {...(props as Rest)}
     />
     <Image
       class={cn(baseClasses, "hidden dark:block", className)}
@@ -31,7 +34,7 @@ const baseClasses = "w-auto shrink-0 h-6 object-contain"
       src={srcDark}
       sizes="200px"
       widths={[200]}
-      {...(props as any)}
+      {...(props as Rest)}
     />
   </>
 ) : src ? (
@@ -41,6 +44,6 @@ const baseClasses = "w-auto shrink-0 h-6 object-contain"
     src={src}
     sizes="200px"
     widths={[200]}
-    {...(props as any)}
+    {...(props as Rest)}
   />
 ) : null}
