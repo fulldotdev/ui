@@ -20,6 +20,19 @@ export default defineConfig([
   ...astro.configs.recommended,
   ...astro.configs["jsx-a11y-recommended"],
   {
+    // Oxlint cannot read .astro markup, so ESLint keeps any out of it.
+    files: ["**/*.astro"],
+    rules: {
+      "no-restricted-syntax": [
+        "error",
+        {
+          selector: "TSAnyKeyword",
+          message: "Use a real type instead of any.",
+        },
+      ],
+    },
+  },
+  {
     // Ports of the official shadcn/ui examples keep their content, such as
     // alt="Photo" and href="#".
     files: ["src/components/examples/**/*.astro"],
