@@ -20,7 +20,8 @@ export default defineConfig([
   ...astro.configs.recommended,
   ...astro.configs["jsx-a11y-recommended"],
   {
-    // Oxlint cannot read .astro markup, so ESLint keeps any out of it.
+    // Oxlint cannot read .astro markup, so ESLint keeps any and TypeScript
+    // suppression comments out of it.
     files: ["**/*.astro"],
     rules: {
       "no-restricted-syntax": [
@@ -29,6 +30,10 @@ export default defineConfig([
           selector: "TSAnyKeyword",
           message: "Use a real type instead of any.",
         },
+      ],
+      "no-warning-comments": [
+        "error",
+        { terms: ["@ts-ignore", "@ts-expect-error", "@ts-nocheck"] },
       ],
     },
   },
