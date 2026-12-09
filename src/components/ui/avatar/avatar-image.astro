@@ -1,18 +1,22 @@
 ---
 import type { ComponentProps } from "astro/types"
-import {
-  Image,
-  type LocalImageProps,
-  type RemoteImageProps,
-} from "astro:assets"
+import { Image } from "astro:assets"
 
 import { cn } from "@/lib/utils"
 
-type Props = Partial<ComponentProps<typeof Image>>
+// Omit from each member of a union, so Image's union of props stays intact.
+type DistributiveOmit<T, K extends PropertyKey> = T extends unknown
+  ? Omit<T, K>
+  : never
 
-// Image's props besides those set here. Densities cannot go with widths.
-type Given = "alt" | "width" | "height" | "widths" | "densities"
-type Rest = Omit<LocalImageProps, Given> | Omit<RemoteImageProps, Given>
+type ImageProps = ComponentProps<typeof Image>
+type Defaults = "alt" | "width" | "height"
+
+// Image's props, with defaults for alt, width and height. Densities cannot go
+// with widths. Without src, no image renders and the fallback shows.
+type WithSrc = DistributiveOmit<ImageProps, Defaults | "densities"> &
+  Partial<Pick<ImageProps, Defaults>>
+type Props = WithSrc | (Partial<WithSrc> & { src?: undefined })
 
 const {
   class: className,
@@ -37,6 +41,6 @@ const {
     height={height}
     sizes={sizes}
     widths={widths}
-    {...(props as Rest)}
+    {...props}
   />
 )}
