@@ -265,3 +265,32 @@ test("the React number field and carousel indicator work in their previews", asy
     await page.close()
   }
 })
+
+test("Astro and React section actions keep long labels inside a narrow panel", async (t) => {
+  const page = await browser.newPage({ viewport: { width: 320, height: 800 } })
+  t.after(() => page.close())
+  for (const path of [
+    "/preview/astro/cta-8/",
+    "/preview/react/#/blocks/cta-8",
+  ]) {
+    await page.goto(origin + path)
+    const row = page.locator('[data-slot="section-actions"]')
+    await row.waitFor()
+    const link = row.locator('a[data-slot="button"]').first()
+    const fits = await link.evaluate((link) => {
+      link.textContent =
+        "Request a consultation about your next website project"
+      const panel = link
+        .closest('[data-slot="section"]')
+        .getBoundingClientRect()
+      const box = link.getBoundingClientRect()
+      return (
+        box.left >= panel.left &&
+        box.right <= panel.right &&
+        link.scrollWidth <= link.clientWidth &&
+        link.scrollHeight <= link.clientHeight
+      )
+    })
+    assert.ok(fits, path)
+  }
+})

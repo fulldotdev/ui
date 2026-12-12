@@ -4,9 +4,10 @@ import * as React from "react"
 
 import { placeholderImage } from "@/lib/placeholder-image"
 import { Badge } from "@/components/ui/badge"
-import { buttonVariants } from "@/components/ui/button"
 import {
   Section,
+  type SectionAction,
+  SectionActions,
   SectionContainer,
   SectionTitle,
 } from "@/components/ui/section"
@@ -20,10 +21,7 @@ function Services1({
 }: React.ComponentProps<"section"> & {
   badge: string
   title: string
-  buttons: {
-    label: string
-    href: string
-  }[]
+  buttons?: SectionAction[]
   services: {
     image?: {
       src: string
@@ -46,17 +44,11 @@ function Services1({
             <Badge variant="secondary">{badge}</Badge>
             <SectionTitle className="mt-4">{title}</SectionTitle>
           </div>
-          <div className="flex flex-wrap gap-3">
-            {buttons.map(({ href, label }) => (
-              <a
-                key={href + label}
-                href={href}
-                className={buttonVariants({ variant: "outline" })}
-              >
-                {label}
-              </a>
-            ))}
-          </div>
+          <SectionActions
+            buttons={buttons}
+            variant="outline"
+            secondaryVariant="outline"
+          />
         </div>
         <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
           {services.map((service) => {

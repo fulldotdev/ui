@@ -2,9 +2,10 @@ import { CheckIcon } from "lucide-react"
 import * as React from "react"
 
 import { placeholderImage } from "@/lib/placeholder-image"
-import { buttonVariants } from "@/components/ui/button"
 import {
   Section,
+  type SectionAction,
+  SectionActions,
   SectionContainer,
   SectionTitle,
 } from "@/components/ui/section"
@@ -20,10 +21,7 @@ function Cta5({
   title: string
   description: string
   features: string[]
-  buttons: {
-    label: string
-    href: string
-  }[]
+  buttons?: SectionAction[]
   image?: {
     src: string
     srcSet?: string
@@ -52,22 +50,11 @@ function Cta5({
               ))}
             </ul>
           )}
-          {buttons.length > 0 && (
-            <div className="flex flex-wrap gap-3">
-              {buttons.map(({ href, label }, index) => (
-                <a
-                  key={href + label}
-                  href={href}
-                  className={buttonVariants({
-                    size: "lg",
-                    variant: index === 0 ? "default" : "outline",
-                  })}
-                >
-                  {label}
-                </a>
-              ))}
-            </div>
-          )}
+          <SectionActions
+            buttons={buttons}
+            size="lg"
+            secondaryVariant="outline"
+          />
         </div>
         <img
           src={image.src}

@@ -5,9 +5,13 @@ import { Image } from "astro:assets"
 
 import { cn } from "@/lib/utils"
 import { Badge } from "@/components/ui/badge"
-import { Button } from "@/components/ui/button"
 import { Price, PriceUnit, PriceValue } from "@/components/ui/price"
-import { Section, SectionContainer } from "@/components/ui/section"
+import {
+  Section,
+  type SectionAction,
+  SectionActions,
+  SectionContainer,
+} from "@/components/ui/section"
 
 type Props = HTMLAttributes<"section"> & {
   badge: string
@@ -26,10 +30,7 @@ type Props = HTMLAttributes<"section"> & {
   locale?: string
   discountLabel?: string
   note: string
-  buttons: {
-    label: string
-    href: string
-  }[]
+  buttons?: SectionAction[]
 }
 
 const {
@@ -62,7 +63,7 @@ const {
       <Badge variant="secondary" class="w-fit">
         {badge}
       </Badge>
-      <h1 class="text-4xl font-semibold tracking-tight text-balance sm:text-5xl">
+      <h1 class="font-heading text-4xl font-semibold tracking-tight text-balance sm:text-5xl">
         {title}
       </h1>
       <p class="text-lg leading-8 text-muted-foreground">{description}</p>
@@ -77,17 +78,7 @@ const {
         <PriceUnit>{price.unit}</PriceUnit>
       </Price>
       <p class="border-y py-4 text-sm leading-7">{note}</p>
-      <div class="flex flex-wrap gap-3">
-        {buttons.map(({ href, label }, index) => (
-          <Button
-            as="a"
-            href={href}
-            variant={index === 0 ? "default" : "outline"}
-          >
-            {label}
-          </Button>
-        ))}
-      </div>
+      <SectionActions buttons={buttons} secondaryVariant="outline" />
     </div>
   </SectionContainer>
 </Section>

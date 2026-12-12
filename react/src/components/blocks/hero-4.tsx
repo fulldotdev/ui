@@ -2,8 +2,12 @@ import { cn } from "cn"
 import { CheckIcon } from "lucide-react"
 import * as React from "react"
 
-import { buttonVariants } from "@/components/ui/button"
-import { Section, SectionContainer } from "@/components/ui/section"
+import {
+  Section,
+  type SectionAction,
+  SectionActions,
+  SectionContainer,
+} from "@/components/ui/section"
 
 function Hero4({
   className,
@@ -17,10 +21,7 @@ function Hero4({
   title: string
   description: string
   features: string[]
-  buttons: {
-    label: string
-    href: string
-  }[]
+  buttons?: SectionAction[]
   image: {
     src: string
     srcSet?: string
@@ -37,7 +38,7 @@ function Hero4({
       {...props}
     >
       <SectionContainer className="relative z-10 flex flex-col items-center gap-8 text-center">
-        <h1 className="max-w-4xl text-4xl leading-[1.1] font-semibold tracking-tight text-balance text-foreground sm:text-5xl lg:text-6xl">
+        <h1 className="max-w-4xl font-heading text-4xl leading-[1.1] font-semibold tracking-tight text-balance text-foreground sm:text-5xl lg:text-6xl">
           {title}
         </h1>
         <p className="max-w-2xl text-lg leading-relaxed text-balance text-foreground/80">
@@ -51,20 +52,11 @@ function Hero4({
             </li>
           ))}
         </ul>
-        <div className="flex flex-wrap justify-center gap-3">
-          {buttons.map(({ href, label }, index) => (
-            <a
-              key={href + label}
-              href={href}
-              className={buttonVariants({
-                size: "lg",
-                variant: index === 0 ? "default" : "secondary",
-              })}
-            >
-              {label}
-            </a>
-          ))}
-        </div>
+        <SectionActions
+          buttons={buttons}
+          size="lg"
+          className="justify-center"
+        />
       </SectionContainer>
       <div className="pointer-events-none absolute inset-0 bg-background">
         <img

@@ -1,0 +1,47 @@
+---
+import type { HTMLAttributes } from "astro/types"
+
+import { cn } from "@/lib/utils"
+import { Button, type ButtonVariantProps } from "@/components/ui/button"
+
+export type SectionAction = {
+  label: string
+  href: string
+}
+
+type Props = HTMLAttributes<"div"> & {
+  buttons?: SectionAction[]
+  size?: "xs" | "sm" | "default" | "lg"
+  variant?: ButtonVariantProps["variant"]
+  secondaryVariant?: ButtonVariantProps["variant"]
+}
+
+const {
+  class: className,
+  buttons,
+  size = "default",
+  variant = "default",
+  secondaryVariant = "secondary",
+  ...props
+} = Astro.props
+---
+
+{buttons && buttons.length > 0 && (
+  <div
+    data-slot="section-actions"
+    class={cn("flex max-w-full min-w-0 flex-wrap gap-3", className)}
+    {...props}
+  >
+    {buttons.map(({ href, label }, index) => (
+      <Button
+        as="a"
+        href={href}
+        size={size}
+        class="min-h-fit max-w-full py-1 text-center wrap-anywhere whitespace-normal"
+        variant={index === 0 ? variant : secondaryVariant}
+      >
+        {label}
+      </Button>
+    ))}
+  </div>
+)}

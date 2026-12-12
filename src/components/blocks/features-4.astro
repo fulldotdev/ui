@@ -3,10 +3,11 @@ import type { HTMLAttributes } from "astro/types"
 import ArrowRightIcon from "@lucide/astro/icons/arrow-right"
 
 import { cn } from "@/lib/utils"
-import { Button } from "@/components/ui/button"
 import { Icon } from "@/components/ui/icon"
 import {
   Section,
+  type SectionAction,
+  SectionActions,
   SectionContainer,
   SectionTitle,
 } from "@/components/ui/section"
@@ -14,10 +15,7 @@ import {
 type Props = HTMLAttributes<"section"> & {
   title: string
   description: string
-  buttons: {
-    label: string
-    href: string
-  }[]
+  buttons?: SectionAction[]
   features: {
     title: string
     description: string
@@ -47,17 +45,11 @@ const {
         <p class="mt-4 text-base leading-relaxed text-balance text-muted-foreground">
           {description}
         </p>
-        <div class="mt-6 flex flex-wrap gap-3">
-          {buttons.map(({ href, label }, index) => (
-            <Button
-              as="a"
-              href={href}
-              variant={index === 0 ? "default" : "outline"}
-            >
-              {label}
-            </Button>
-          ))}
-        </div>
+        <SectionActions
+          buttons={buttons}
+          secondaryVariant="outline"
+          class="mt-6"
+        />
       </div>
       <ul class="grid gap-6 sm:grid-cols-2">
         {features.map((feature) => (

@@ -7,9 +7,13 @@ import {
   AvatarGroup,
   AvatarImage,
 } from "@/components/ui/avatar"
-import { buttonVariants } from "@/components/ui/button"
 import { Rating } from "@/components/ui/rating"
-import { Section, SectionContainer } from "@/components/ui/section"
+import {
+  Section,
+  type SectionAction,
+  SectionActions,
+  SectionContainer,
+} from "@/components/ui/section"
 
 function Hero11({
   className,
@@ -22,10 +26,7 @@ function Hero11({
 }: React.ComponentProps<"section"> & {
   title: string
   description: string
-  buttons: {
-    label: string
-    href: string
-  }[]
+  buttons?: SectionAction[]
   socialProof: {
     avatars: {
       image?: string
@@ -51,26 +52,17 @@ function Hero11({
       {...props}
     >
       <SectionContainer className="relative z-10 flex flex-col items-center gap-8 text-center">
-        <h1 className="max-w-3xl text-4xl leading-[1.1] font-semibold tracking-tight text-balance text-foreground sm:text-5xl lg:text-6xl">
+        <h1 className="max-w-3xl font-heading text-4xl leading-[1.1] font-semibold tracking-tight text-balance text-foreground sm:text-5xl lg:text-6xl">
           {title}
         </h1>
         <p className="max-w-2xl text-lg leading-relaxed text-balance text-foreground/80">
           {description}
         </p>
-        <div className="flex flex-wrap justify-center gap-3">
-          {buttons.map(({ href, label }, index) => (
-            <a
-              key={href + label}
-              href={href}
-              className={buttonVariants({
-                size: "lg",
-                variant: index === 0 ? "default" : "secondary",
-              })}
-            >
-              {label}
-            </a>
-          ))}
-        </div>
+        <SectionActions
+          buttons={buttons}
+          size="lg"
+          className="justify-center"
+        />
         <div className="flex items-center gap-3">
           <AvatarGroup aria-hidden="true">
             {socialProof.avatars.map((avatar) => (

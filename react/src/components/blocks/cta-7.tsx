@@ -8,9 +8,10 @@ import {
   AvatarGroupCount,
   AvatarImage,
 } from "@/components/ui/avatar"
-import { buttonVariants } from "@/components/ui/button"
 import {
   Section,
+  type SectionAction,
+  SectionActions,
   SectionContainer,
   SectionDescription,
   SectionTitle,
@@ -26,10 +27,7 @@ function Cta7({
 }: React.ComponentProps<"section"> & {
   title: string
   description: string
-  buttons: {
-    label: string
-    href: string
-  }[]
+  buttons?: SectionAction[]
   socialProof: {
     avatars: {
       image?: string
@@ -51,20 +49,11 @@ function Cta7({
             {description}
           </SectionDescription>
         </div>
-        <div className="flex flex-wrap justify-center gap-3">
-          {buttons.map(({ href, label }, index) => (
-            <a
-              key={href + label}
-              href={href}
-              className={buttonVariants({
-                size: "lg",
-                variant: index === 0 ? "default" : "secondary",
-              })}
-            >
-              {label}
-            </a>
-          ))}
-        </div>
+        <SectionActions
+          buttons={buttons}
+          size="lg"
+          className="justify-center"
+        />
         <div className="flex flex-col items-center gap-4">
           <AvatarGroup aria-hidden="true">
             {socialProof.avatars.map((avatar, index) => (

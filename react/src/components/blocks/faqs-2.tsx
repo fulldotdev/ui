@@ -6,9 +6,10 @@ import {
   AccordionItem,
   AccordionTrigger,
 } from "@/components/ui/accordion"
-import { buttonVariants } from "@/components/ui/button"
 import {
   Section,
+  type SectionAction,
+  SectionActions,
   SectionContainer,
   SectionTitle,
 } from "@/components/ui/section"
@@ -27,10 +28,7 @@ function Faqs2({
     question: string
     answer: string
   }[]
-  buttons: {
-    label: string
-    href: string
-  }[]
+  buttons?: SectionAction[]
 }) {
   return (
     <Section {...props}>
@@ -41,20 +39,7 @@ function Faqs2({
             <p className="mt-4 text-base leading-relaxed text-balance text-muted-foreground">
               {description}
             </p>
-            <div className="mt-8 flex flex-wrap gap-3">
-              {buttons.map(({ href, label }, index) => (
-                <a
-                  key={href + label}
-                  href={href}
-                  className={buttonVariants({
-                    size: "lg",
-                    variant: index === 0 ? "default" : "secondary",
-                  })}
-                >
-                  {label}
-                </a>
-              ))}
-            </div>
+            <SectionActions buttons={buttons} size="lg" className="mt-8" />
           </div>
           <div>
             <Accordion>

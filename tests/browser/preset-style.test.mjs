@@ -77,6 +77,11 @@ test("the docs follow the preset's style, also when it changes", async (t) => {
     const errors = []
     page.on("pageerror", (error) => errors.push(error.message))
     await page.goto(origin + path, { waitUntil: "load" })
+    // A stored preset can still be transitioning from Vega at load.
+    // Compare the final radii, even on a fast first paint.
+    await page.addStyleTag({
+      content: "[data-slot=button] { transition: none !important }",
+    })
     return { page, errors }
   }
 

@@ -10,16 +10,21 @@ type DistributiveOmit<T, K extends PropertyKey> = T extends unknown
 
 // Image's props besides those set here, so alt is required. Densities cannot
 // go with widths.
-type Props = DistributiveOmit<
-  LocalImageProps,
-  "src" | "widths" | "densities"
-> & {
+type Props = DistributiveOmit<LocalImageProps, "src" | "densities"> & {
   src?: ImageMetadata
   srcLight?: ImageMetadata
   srcDark?: ImageMetadata
 }
 
-const { class: className, src, srcLight, srcDark, ...props } = Astro.props
+const {
+  class: className,
+  src,
+  srcLight,
+  srcDark,
+  sizes = "200px",
+  widths = [200],
+  ...props
+} = Astro.props
 
 const baseClasses = "w-auto shrink-0 h-6 object-contain"
 ---
@@ -30,16 +35,16 @@ const baseClasses = "w-auto shrink-0 h-6 object-contain"
       class={cn(baseClasses, "dark:hidden", className)}
       data-slot="logo-image"
       src={srcLight}
-      sizes="200px"
-      widths={[200]}
+      sizes={sizes}
+      widths={widths}
       {...props}
     />
     <Image
       class={cn(baseClasses, "hidden dark:block", className)}
       data-slot="logo-image"
       src={srcDark}
-      sizes="200px"
-      widths={[200]}
+      sizes={sizes}
+      widths={widths}
       {...props}
     />
   </>
@@ -48,8 +53,8 @@ const baseClasses = "w-auto shrink-0 h-6 object-contain"
     class={cn(baseClasses, className)}
     data-slot="logo-image"
     src={src}
-    sizes="200px"
-    widths={[200]}
+    sizes={sizes}
+    widths={widths}
     {...props}
   />
 ) : null}

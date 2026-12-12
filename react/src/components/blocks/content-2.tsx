@@ -2,9 +2,10 @@ import { CheckIcon } from "lucide-react"
 import * as React from "react"
 
 import { placeholderImage } from "@/lib/placeholder-image"
-import { buttonVariants } from "@/components/ui/button"
 import {
   Section,
+  type SectionAction,
+  SectionActions,
   SectionContainer,
   SectionDescription,
   SectionTitle,
@@ -21,10 +22,7 @@ function Content2({
   title: string
   description: string
   features: string[]
-  buttons: {
-    label: string
-    href: string
-  }[]
+  buttons?: SectionAction[]
   image?: {
     src: string
     srcSet?: string
@@ -49,20 +47,7 @@ function Content2({
               </li>
             ))}
           </ul>
-          <div className="flex flex-wrap gap-3">
-            {buttons.map(({ href, label }, index) => (
-              <a
-                key={href + label}
-                href={href}
-                className={buttonVariants({
-                  size: "lg",
-                  variant: index === 0 ? "default" : "secondary",
-                })}
-              >
-                {label}
-              </a>
-            ))}
-          </div>
+          <SectionActions buttons={buttons} size="lg" />
         </div>
         <img
           src={image.src}

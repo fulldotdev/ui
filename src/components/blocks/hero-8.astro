@@ -4,16 +4,17 @@ import type { HTMLAttributes } from "astro/types"
 import { Image } from "astro:assets"
 
 import { cn } from "@/lib/utils"
-import { Button } from "@/components/ui/button"
-import { Section, SectionContainer } from "@/components/ui/section"
+import {
+  Section,
+  type SectionAction,
+  SectionActions,
+  SectionContainer,
+} from "@/components/ui/section"
 
 type Props = HTMLAttributes<"section"> & {
   title: string
   description: string
-  buttons: {
-    label: string
-    href: string
-  }[]
+  buttons?: SectionAction[]
   image: {
     src: ImageMetadata
     alt: string
@@ -34,25 +35,14 @@ const {
   <SectionContainer class="grid gap-12 lg:grid-cols-[1fr_3fr] lg:items-center lg:gap-0">
     <div class="flex flex-col gap-6 lg:pr-12">
       <div class="flex flex-col gap-4">
-        <h1 class="text-4xl leading-[1.1] font-semibold tracking-tight text-balance text-foreground sm:text-5xl">
+        <h1 class="font-heading text-4xl leading-[1.1] font-semibold tracking-tight text-balance text-foreground sm:text-5xl">
           {title}
         </h1>
         <p class="text-lg leading-relaxed text-muted-foreground">
           {description}
         </p>
       </div>
-      <div class="flex flex-wrap gap-3">
-        {buttons.map(({ href, label }, index) => (
-          <Button
-            as="a"
-            href={href}
-            size="lg"
-            variant={index === 0 ? "default" : "secondary"}
-          >
-            {label}
-          </Button>
-        ))}
-      </div>
+      <SectionActions buttons={buttons} size="lg" />
     </div>
     <Image
       src={image.src}

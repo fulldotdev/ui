@@ -78,7 +78,11 @@ npx shadcn@latest add @fulldev/section
 ## Usage
 
 ```ts
-import { Section, SectionContainer } from "@/components/ui/section"
+import {
+  Section,
+  SectionActions,
+  SectionContainer,
+} from "@/components/ui/section"
 ```
 
 ```astro
@@ -117,6 +121,31 @@ import { Section, SectionContainer } from "@/components/ui/section"
 </Section>
 ```
 
+## Section actions
+
+`SectionActions` wraps links onto a new line when they no longer fit.
+A label wider than the row wraps inside its link. Omit `buttons` or pass an
+empty array to leave out the row and its spacing.
+Each `SectionAction` has a `label` and an `href`. The first link uses
+the default button style and later links use the secondary style. Override
+them with `variant` and `secondaryVariant`. The button `size` (`xs`, `sm`,
+`default` or `lg`) applies to the whole row.
+
+```astro
+<SectionActions
+  size="lg"
+  secondaryVariant="outline"
+  buttons={[
+    { label: "Get started", href: "/docs/installation/" },
+    { label: "Browse blocks", href: "/blocks/" },
+  ]}
+/>
+```
+
+Style the row with `[data-slot="section-actions"]`. The links expose
+`data-slot="button"`, `data-variant` and `data-size`. Installing
+`@fulldev/section` also installs the button component.
+
 ## Notes
 
 - `Section` controls spacing and surface treatment.
@@ -127,20 +156,22 @@ import { Section, SectionContainer } from "@/components/ui/section"
 
 ## Site-wide width, gutter, and spacing
 
-Section, header, and banner read three CSS variables, so you can change their
-layout once in your stylesheet instead of on every block:
+Section, header and banner share a width and gutter. Set the padding and gap
+of sections independently in the same stylesheet.
 
-| Variable            | Default                     | Sets                                                   |
-| ------------------- | --------------------------- | ------------------------------------------------------ |
-| `--container`       | `80rem` (`max-w-7xl`)       | Content width of the containers and floating variants. |
-| `--gutter`          | `--spacing(4)` (`px-4`)     | Horizontal padding of the containers.                  |
-| `--section-padding` | Set by your shadcn/ui style | Vertical padding of `Section`.                         |
+| Variable                | Default                     | Sets                                                   |
+| ----------------------- | --------------------------- | ------------------------------------------------------ |
+| `--container`           | `80rem` (`max-w-7xl`)       | Content width of the containers and floating variants. |
+| `--gutter`              | `--spacing(4)` (`px-4`)     | Horizontal padding of the containers.                  |
+| `--section-padding`     | Set by your shadcn/ui style | Vertical padding of `Section`.                         |
+| `--section-content-gap` | Set by your shadcn/ui style | Space between direct children of `Section`.            |
 
 ```css title="src/styles/global.css"
 :root {
   --container: 1152px;
   --gutter: 1.5rem;
   --section-padding: 6rem;
+  --section-content-gap: 3rem;
 }
 ```
 

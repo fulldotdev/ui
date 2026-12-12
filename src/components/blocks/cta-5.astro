@@ -5,9 +5,10 @@ import { Image } from "astro:assets"
 import CheckIcon from "@lucide/astro/icons/check"
 
 import { cn } from "@/lib/utils"
-import { Button } from "@/components/ui/button"
 import {
   Section,
+  type SectionAction,
+  SectionActions,
   SectionContainer,
   SectionTitle,
 } from "@/components/ui/section"
@@ -17,10 +18,7 @@ type Props = HTMLAttributes<"section"> & {
   title: string
   description: string
   features: string[]
-  buttons: {
-    label: string
-    href: string
-  }[]
+  buttons?: SectionAction[]
   image?: {
     src: ImageMetadata
     alt: string
@@ -57,20 +55,7 @@ const {
           ))}
         </ul>
       )}
-      {buttons.length > 0 && (
-        <div class="flex flex-wrap gap-3">
-          {buttons.map(({ href, label }, index) => (
-            <Button
-              as="a"
-              href={href}
-              size="lg"
-              variant={index === 0 ? "default" : "outline"}
-            >
-              {label}
-            </Button>
-          ))}
-        </div>
-      )}
+      <SectionActions buttons={buttons} size="lg" secondaryVariant="outline" />
     </div>
     <Image
       src={image.src}

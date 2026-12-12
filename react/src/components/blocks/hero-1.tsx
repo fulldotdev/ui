@@ -1,9 +1,10 @@
 import * as React from "react"
 
 import { Badge } from "@/components/ui/badge"
-import { buttonVariants } from "@/components/ui/button"
 import {
   Section,
+  type SectionAction,
+  SectionActions,
   SectionContainer,
   SectionDescription,
 } from "@/components/ui/section"
@@ -22,10 +23,7 @@ function Hero1({
     label: string
     href: string
   }
-  buttons: {
-    label: string
-    href: string
-  }[]
+  buttons?: SectionAction[]
   image: {
     src: string
     srcSet?: string
@@ -42,26 +40,17 @@ function Hero1({
             {badge.label}
           </Badge>
         )}
-        <h1 className="max-w-4xl text-4xl leading-[1.1] font-semibold tracking-tight text-balance text-foreground sm:text-5xl lg:text-6xl">
+        <h1 className="max-w-4xl font-heading text-4xl leading-[1.1] font-semibold tracking-tight text-balance text-foreground sm:text-5xl lg:text-6xl">
           {title}
         </h1>
         <SectionDescription className="max-w-2xl">
           {description}
         </SectionDescription>
-        <div className="flex flex-wrap justify-center gap-3">
-          {buttons.map(({ href, label }, index) => (
-            <a
-              key={href + label}
-              href={href}
-              className={buttonVariants({
-                size: "lg",
-                variant: index === 0 ? "default" : "secondary",
-              })}
-            >
-              {label}
-            </a>
-          ))}
-        </div>
+        <SectionActions
+          buttons={buttons}
+          size="lg"
+          className="justify-center"
+        />
       </SectionContainer>
       <SectionContainer>
         <img
