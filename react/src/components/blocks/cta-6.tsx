@@ -7,10 +7,11 @@ import {
   AvatarGroup,
   AvatarImage,
 } from "@/components/ui/avatar"
-import { buttonVariants } from "@/components/ui/button"
 import { Rating } from "@/components/ui/rating"
 import {
   Section,
+  type SectionAction,
+  SectionActions,
   SectionContainer,
   SectionTitle,
 } from "@/components/ui/section"
@@ -25,10 +26,7 @@ function Cta6({
 }: React.ComponentProps<"section"> & {
   title: string
   description: string
-  buttons: {
-    label: string
-    href: string
-  }[]
+  buttons?: SectionAction[]
   socialProof: {
     avatars: {
       image?: string
@@ -67,20 +65,11 @@ function Cta6({
               {description}
             </p>
           </div>
-          <div className="flex flex-wrap gap-3">
-            {buttons.map(({ href, label }, index) => (
-              <a
-                key={href + label}
-                href={href}
-                className={buttonVariants({
-                  size: "lg",
-                  variant: index === 0 ? "default" : "outline",
-                })}
-              >
-                {label}
-              </a>
-            ))}
-          </div>
+          <SectionActions
+            buttons={buttons}
+            size="lg"
+            secondaryVariant="outline"
+          />
           <div className="flex items-center gap-3">
             <AvatarGroup aria-hidden="true">
               {socialProof.avatars.map((avatar, index) => (

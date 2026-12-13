@@ -17,7 +17,9 @@ const pages = (dir) =>
 const extras = [
   "banner",
   "carousel-indicator",
+  "container",
   "header",
+  "heading",
   "icon",
   "layout",
   "logo",
@@ -27,6 +29,7 @@ const extras = [
   "rating",
   "section",
   "swatch",
+  "text",
   "theme-toggle",
   "toc",
   "typography",

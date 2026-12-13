@@ -11,18 +11,21 @@ import {
   AvatarGroup,
   AvatarImage,
 } from "@/components/ui/avatar"
-import { Button } from "@/components/ui/button"
+import { Heading } from "@/components/ui/heading"
 import { Rating } from "@/components/ui/rating"
-import { Section, SectionContainer } from "@/components/ui/section"
+import {
+  Section,
+  type SectionAction,
+  SectionActions,
+  SectionContainer,
+} from "@/components/ui/section"
+import { Text } from "@/components/ui/text"
 
 type Props = HTMLAttributes<"section"> & {
   title: string
   description: string
   features: string[]
-  buttons: {
-    label: string
-    href: string
-  }[]
+  buttons?: SectionAction[]
   socialProof: {
     avatars: {
       image?: ImageMetadata
@@ -54,12 +57,10 @@ const {
   <SectionContainer class="grid gap-12 lg:grid-cols-[2fr_3fr] lg:items-center lg:gap-0">
     <div class="flex flex-col gap-6 lg:pr-12">
       <div class="flex flex-col gap-4">
-        <h1 class="text-4xl leading-[1.1] font-semibold tracking-tight text-balance text-foreground sm:text-5xl">
+        <Heading as="h1" size="lg">
           {title}
-        </h1>
-        <p class="text-lg leading-relaxed text-muted-foreground">
-          {description}
-        </p>
+        </Heading>
+        <Text variant="lead">{description}</Text>
       </div>
       <ul class="flex flex-col gap-3">
         {features.map((feature) => (
@@ -69,18 +70,7 @@ const {
           </li>
         ))}
       </ul>
-      <div class="flex flex-wrap gap-3">
-        {buttons.map(({ href, label }, index) => (
-          <Button
-            as="a"
-            href={href}
-            size="lg"
-            variant={index === 0 ? "default" : "secondary"}
-          >
-            {label}
-          </Button>
-        ))}
-      </div>
+      <SectionActions buttons={buttons} size="lg" />
       <div class="flex items-center gap-3">
         <AvatarGroup aria-hidden="true">
           {socialProof.avatars.map((avatar) => (

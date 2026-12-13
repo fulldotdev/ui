@@ -1,52 +1,8 @@
 ---
 type: doc
 title: Typography
-description: Automatic prose styling and semantic text primitives for documentation and content-heavy interfaces.
+description: Prose styles for Markdown, CMS content and native HTML with shadcn Typeset.
 ---
-
-```astro live props={{ name: 'typography' }}
----
-import {
-  Typography,
-  TypographyA,
-  TypographyInlineCode,
-} from "@/components/ui/typography"
----
-
-<Typography>
-  <h1>Taxing Laughter: The Joke Tax Chronicles</h1>
-  <p data-slot="typography-lead">
-    Once upon a time, in a far-off land, there was a very lazy king who spent
-    all day lounging on his throne.
-  </p>
-  <p>
-    The royal scribes published the decree in every square and marketplace. You
-    can still read the archived notice at{" "}
-    <TypographyA href="/docs">the official registry</TypographyA>.
-  </p>
-  <h2>The King's Plan</h2>
-  <p>
-    The king's subjects were not amused. One day, the king thought to himself,{" "}
-    <TypographyInlineCode>
-      "I should tax the jokes in the kingdom."
-    </TypographyInlineCode>{" "}
-    And so he did.
-  </p>
-  <h3>The People Rebel</h3>
-  <p>
-    At first, everyone enjoyed the clever new tax code. But eventually, the
-    people had had enough.
-  </p>
-  <h4>A Small Exception</h4>
-  <p>Court jesters were granted a temporary discount.</p>
-  <blockquote>
-    “After all,” he said, “everyone enjoys a good joke, so it&apos;s only fair
-    that they pay for the privilege.”
-  </blockquote>
-  <small>Updated 2 days ago</small>
-  <p class="text-muted-foreground">This is the punchline.</p>
-</Typography>
-```
 
 ## Installation
 
@@ -54,250 +10,67 @@ import {
 npx shadcn@latest add @fulldev/typography
 ```
 
-## Typeset
-
-`Typography` uses the recommended
-[shadcn Typeset](https://ui.shadcn.com/docs/typeset) stylesheet. Typeset applies
-one readable scale and vertical rhythm to semantic HTML, including headings,
-paragraphs, links, lists, code, blockquotes, media, and tables. It also supports
-task lists, footnotes, definition lists, keyboard keys, and print styles.
-
 ## Usage
 
-Use `Typography` as a wrapper around rendered content, markdown output, or
-regular HTML when you want the component to style its children automatically.
-Use the individual typography components when you want explicit primitives in a
-component example or custom layout.
-
-Every typography component accepts `size="sm"`, `size="default"`, or
-`size="lg"`. On `Typography`, the size preset changes the body size, line
-height, and flow spacing together so the whole document keeps a consistent
-rhythm. The default preset uses a `1rem` body size, `1.75` line height, and
-`1.25em` flow spacing. Use the individual components' size prop when a
-standalone element needs a different size.
-
-```ts
-import {
-  Typography,
-  TypographyA,
-  TypographyBlockquote,
-  TypographyH1,
-  TypographyH2,
-  TypographyH3,
-  TypographyH4,
-  TypographyInlineCode,
-  TypographyLead,
-  TypographyList,
-  TypographyListItem,
-  TypographyP,
-  TypographyTable,
-  TypographyTableCell,
-  TypographyTableHead,
-  TypographyTableRow,
-} from "@/components/ui/typography"
-```
-
-## Child elements
-
-The `Typography` wrapper styles supported child elements directly. Headings,
-paragraphs, links, blockquotes, lists, tables, inline code, and preformatted code
-can be regular HTML.
+`Typography` applies [shadcn Typeset](https://ui.shadcn.com/docs/typeset) to the
+HTML inside it. Use native headings, paragraphs, links, lists, tables and code.
+The stylesheet ships with the component.
 
 ```astro live props={{ name: 'typography' }}
 ---
 import { Typography } from "@/components/ui/typography"
 ---
 
-<Typography>
-  <h2>Rendered content</h2>
-  <p>
-    Drop in regular HTML when the content is generated, copied from markdown, or
-    owned by another component. The wrapper applies the expected spacing, type
-    scale, and inline styles.
-  </p>
+<Typography as="article">
+  <h2>Visiting the studio</h2>
+  <p>Every Saturday the artists open their studios to visitors.</p>
   <ul>
-    <li>Headings receive the matching type treatment.</li>
-    <li>Lists get readable indentation and vertical rhythm.</li>
-    <li>
-      Inline <code>code</code> and <a href="/components/button/">links</a> are
-      styled automatically.
-    </li>
+    <li>Doors open at 10 am.</li>
+    <li>The last tour starts at 4 pm.</li>
   </ul>
-  <blockquote>
-    The wrapper is useful when the markup is semantic, but the typography should
-    stay consistent with the rest of the system.
-  </blockquote>
+  <blockquote>Bring a sketchbook and draw with us.</blockquote>
 </Typography>
 ```
 
-## Opt out
+For a page title or the introduction to a section, use [Heading](/components/heading/) and [Text](/components/text/) outside this wrapper. They have their own scale.
 
-Add `data-not-typeset` or `class="not-typeset"` to an embedded interface that
-should keep its component styles. The opt-out includes every descendant, so put
-it on the smallest wrapper that owns the interface. A nested `Typography`
-cannot reactivate Typeset inside an opted-out subtree.
+## Reading rhythm
+
+`size` sets the base size, line height and space between blocks together.
+
+| Size      | Base     | Leading | Flow    |
+| --------- | -------- | ------- | ------- |
+| `sm`      | 0.875rem | 1.7     | 1.125em |
+| `default` | 1rem     | 1.75    | 1.25em  |
+| `lg`      | 1.125rem | 1.8     | 1.5em   |
+
+Typeset increases the base size by 12.5% below 48rem on screen.
+Wrap wide tables in a div with the `typeset-scroll` class to allow horizontal scrolling.
+
+## Embedded components
+
+Use `data-not-typeset` or the `not-typeset` class on an embedded interface to
+keep its own styles. This includes all descendants.
 
 ```astro
-<Typography as="article">
-  <p>This paragraph uses Typeset.</p>
+---
+import { Typography } from "@/components/ui/typography"
+---
 
+<Typography>
+  <p>Choose an available time.</p>
   <div data-not-typeset>
-    <YourInteractiveComponent />
+    <BookingForm />
   </div>
 </Typography>
 ```
 
-## Child components
+## Existing sites
 
-The standalone parts render their semantic element with Tailwind classes. They
-preserve the same `size` props without depending on a `Typography` ancestor.
-
-### Headings
-
-`TypographyH1`, `TypographyH2`, `TypographyH3` and `TypographyH4` render
-`h1` to `h4`.
-
-```astro live
----
-import {
-  TypographyH1,
-  TypographyH2,
-  TypographyH3,
-  TypographyH4,
-} from "@/components/ui/typography"
----
-
-<div class="flex w-full flex-col gap-4">
-  <TypographyH1>Taxing Laughter: The Joke Tax Chronicles</TypographyH1>
-  <TypographyH2>The People of the Kingdom</TypographyH2>
-  <TypographyH3>The Joke Tax</TypographyH3>
-  <TypographyH4>People stopped telling jokes</TypographyH4>
-</div>
-```
-
-### TypographyP
-
-```astro live
----
-import { TypographyP } from "@/components/ui/typography"
----
-
-<TypographyP>
-  The king&apos;s subjects were not amused. One day, the king thought to
-  himself, &quot;I should tax the jokes in the kingdom.&quot; And so he did.
-</TypographyP>
-```
-
-### TypographyA
-
-```astro live
----
-import { TypographyA, TypographyP } from "@/components/ui/typography"
----
-
-<TypographyP>
-  Read more in the <TypographyA href="/docs">official registry</TypographyA>.
-</TypographyP>
-```
-
-### TypographyBlockquote
-
-```astro live
----
-import { TypographyBlockquote } from "@/components/ui/typography"
----
-
-<TypographyBlockquote>
-  &quot;After all,&quot; he said, &quot;everyone enjoys a good joke, so
-  it&apos;s only fair that they pay for the privilege.&quot;
-</TypographyBlockquote>
-```
-
-### TypographyTable
-
-```astro live
----
-import {
-  TypographyTable,
-  TypographyTableCell,
-  TypographyTableHead,
-  TypographyTableRow,
-} from "@/components/ui/typography"
----
-
-<TypographyTable>
-  <thead>
-    <TypographyTableRow>
-      <TypographyTableHead>Region</TypographyTableHead>
-      <TypographyTableHead>Tax rate</TypographyTableHead>
-      <TypographyTableHead>Notes</TypographyTableHead>
-    </TypographyTableRow>
-  </thead>
-  <tbody>
-    <TypographyTableRow>
-      <TypographyTableCell>North</TypographyTableCell>
-      <TypographyTableCell>5%</TypographyTableCell>
-      <TypographyTableCell>Seasonal exemptions apply</TypographyTableCell>
-    </TypographyTableRow>
-    <TypographyTableRow>
-      <TypographyTableCell>South</TypographyTableCell>
-      <TypographyTableCell>8%</TypographyTableCell>
-      <TypographyTableCell>Includes performance permits</TypographyTableCell>
-    </TypographyTableRow>
-  </tbody>
-</TypographyTable>
-```
-
-### TypographyList
-
-```astro live
----
-import { TypographyList, TypographyListItem } from "@/components/ui/typography"
----
-
-<TypographyList>
-  <TypographyListItem>Royal decrees</TypographyListItem>
-  <TypographyListItem>Village announcements</TypographyListItem>
-  <TypographyListItem>Town square gossip</TypographyListItem>
-</TypographyList>
-```
-
-### TypographyInlineCode
-
-```astro live
----
-import { TypographyInlineCode, TypographyP } from "@/components/ui/typography"
----
-
-<TypographyP>
-  Use <TypographyInlineCode>TypographyInlineCode</TypographyInlineCode> for
-  short code references inside prose.
-</TypographyP>
-```
-
-### TypographyLead
-
-```astro live
----
-import { TypographyLead } from "@/components/ui/typography"
----
-
-<TypographyLead>
-  A full set of semantic text primitives for documentation, marketing copy, and
-  editorial layouts.
-</TypographyLead>
-```
-
-## Notes
-
-- Wrap long-form prose in `Typography` when you want sensible defaults for
-  headings, paragraphs, lists, tables, and inline code.
-- Use the individual typography primitives when you want explicit semantic
-  composition inside a component example or a custom layout.
-- Wrap wide tables or other wide content in `class="typeset-scroll"` to retain
-  native table semantics with horizontal overflow. Give the wrapper
-  `tabindex="0"`, so keyboard users can scroll it.
+The standalone `TypographyH1` through `TypographyH4`, `TypographyLead` and
+other `Typography*` exports remain available with their original slots and
+sizes. Existing imports keep working.
 
 ## API Reference
 
-See the [GitHub source code](https://github.com/fulldotdev/ui/tree/main/src/components/ui/typography) for more information on props.
+[Component source](https://github.com/fulldotdev/ui/tree/main/src/components/ui/typography)

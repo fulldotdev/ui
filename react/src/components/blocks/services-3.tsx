@@ -6,6 +6,8 @@ import { Badge } from "@/components/ui/badge"
 import { buttonVariants } from "@/components/ui/button"
 import {
   Section,
+  type SectionAction,
+  SectionActions,
   SectionContainer,
   SectionTitle,
 } from "@/components/ui/section"
@@ -21,10 +23,7 @@ function Services3({
   badge: string
   title: string
   description: string
-  buttons: {
-    label: string
-    href: string
-  }[]
+  buttons?: SectionAction[]
   services: {
     image?: {
       src: string
@@ -50,19 +49,11 @@ function Services3({
           <p className="mt-4 text-base leading-relaxed text-balance text-muted-foreground">
             {description}
           </p>
-          <div className="mt-6 flex flex-wrap justify-center gap-3">
-            {buttons.map(({ href, label }, index) => (
-              <a
-                key={href + label}
-                href={href}
-                className={buttonVariants({
-                  variant: index === 0 ? "default" : "outline",
-                })}
-              >
-                {label}
-              </a>
-            ))}
-          </div>
+          <SectionActions
+            buttons={buttons}
+            secondaryVariant="outline"
+            className="mt-6 justify-center"
+          />
         </div>
         <div className="grid gap-6 sm:grid-cols-2">
           {services.map((service) => {

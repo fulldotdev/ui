@@ -6,10 +6,11 @@ import {
   AvatarGroup,
   AvatarImage,
 } from "@/components/ui/avatar"
-import { buttonVariants } from "@/components/ui/button"
 import { Rating } from "@/components/ui/rating"
 import {
   Section,
+  type SectionAction,
+  SectionActions,
   SectionContainer,
   SectionDescription,
   SectionTitle,
@@ -24,10 +25,7 @@ function Cta1({
 }: React.ComponentProps<"section"> & {
   title: string
   description: string
-  buttons: {
-    label: string
-    href: string
-  }[]
+  buttons?: SectionAction[]
   socialProof?: {
     avatars: {
       image?: string
@@ -69,20 +67,11 @@ function Cta1({
           <SectionTitle className="leading-[1.1]">{title}</SectionTitle>
           <SectionDescription>{description}</SectionDescription>
         </div>
-        <div className="flex flex-wrap justify-center gap-3">
-          {buttons.map(({ href, label }, index) => (
-            <a
-              key={href + label}
-              href={href}
-              className={buttonVariants({
-                size: "lg",
-                variant: index === 0 ? "default" : "secondary",
-              })}
-            >
-              {label}
-            </a>
-          ))}
-        </div>
+        <SectionActions
+          buttons={buttons}
+          size="lg"
+          className="justify-center"
+        />
       </SectionContainer>
     </Section>
   )

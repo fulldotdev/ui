@@ -6,18 +6,19 @@ import ArrowRightIcon from "@lucide/astro/icons/arrow-right"
 
 import { cn } from "@/lib/utils"
 import { Badge } from "@/components/ui/badge"
-import { Button } from "@/components/ui/button"
-import { Section, SectionContainer } from "@/components/ui/section"
+import {
+  Section,
+  type SectionAction,
+  SectionActions,
+  SectionContainer,
+} from "@/components/ui/section"
 import PlaceholderImage from "@/assets/placeholder.svg"
 
 type Props = HTMLAttributes<"section"> & {
   badge: string
   title: string
   description: string
-  buttons: {
-    label: string
-    href: string
-  }[]
+  buttons?: SectionAction[]
   services: {
     image?: {
       src: ImageMetadata
@@ -50,17 +51,11 @@ const {
       <p class="mt-4 text-sm leading-relaxed text-muted-foreground">
         {description}
       </p>
-      <div class="mt-6 flex flex-wrap gap-3">
-        {buttons.map(({ href, label }, index) => (
-          <Button
-            as="a"
-            href={href}
-            variant={index === 0 ? "default" : "outline"}
-          >
-            {label}
-          </Button>
-        ))}
-      </div>
+      <SectionActions
+        buttons={buttons}
+        secondaryVariant="outline"
+        class="mt-6"
+      />
     </div>
     <div class="grid gap-6 sm:grid-cols-2">
       {services.map((service) => (

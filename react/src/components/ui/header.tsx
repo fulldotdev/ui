@@ -2,6 +2,8 @@ import { cva, type VariantProps } from "class-variance-authority"
 import { cn } from "cn"
 import * as React from "react"
 
+import { Container } from "@/components/ui/container"
+
 const headerVariants = cva(
   "cn-header relative z-50 flex w-full items-center gap-4",
   {
@@ -35,12 +37,9 @@ function Header({
 
 function HeaderContainer({ className, ...props }: React.ComponentProps<"div">) {
   return (
-    <div
+    <Container
       data-slot="header-container"
-      className={cn(
-        "relative mx-auto flex w-full max-w-[var(--container,var(--container-7xl))] gap-4 px-[var(--gutter,--spacing(4))]",
-        className
-      )}
+      className={cn("flex gap-4", className)}
       {...props}
     />
   )

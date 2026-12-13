@@ -1,10 +1,11 @@
 import { ArrowRightIcon } from "lucide-react"
 import * as React from "react"
 
-import { buttonVariants } from "@/components/ui/button"
 import { Icon } from "@/components/ui/icon"
 import {
   Section,
+  type SectionAction,
+  SectionActions,
   SectionContainer,
   SectionDescription,
   SectionTitle,
@@ -19,10 +20,7 @@ function Features1({
 }: React.ComponentProps<"section"> & {
   title: string
   description: string
-  buttons: {
-    label: string
-    href: string
-  }[]
+  buttons?: SectionAction[]
   features: {
     title: string
     description: string
@@ -42,21 +40,11 @@ function Features1({
             {description}
           </SectionDescription>
         </div>
-        {buttons.length > 0 && (
-          <div className="flex flex-wrap justify-center gap-3">
-            {buttons.map(({ href, label }, index) => (
-              <a
-                key={href + label}
-                href={href}
-                className={buttonVariants({
-                  variant: index === 0 ? "default" : "outline",
-                })}
-              >
-                {label}
-              </a>
-            ))}
-          </div>
-        )}
+        <SectionActions
+          buttons={buttons}
+          secondaryVariant="outline"
+          className="justify-center"
+        />
       </SectionContainer>
       <SectionContainer>
         <ul className="grid gap-6 sm:grid-cols-2">

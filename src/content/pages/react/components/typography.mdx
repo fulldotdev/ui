@@ -1,7 +1,7 @@
 ---
 type: doc
 title: Typography
-description: Automatic prose styling and semantic text primitives for documentation and content-heavy interfaces.
+description: Prose styles for Markdown, CMS content and native HTML with shadcn Typeset.
 ---
 
 <Example name="typography" />
@@ -14,34 +14,61 @@ npx shadcn@latest add @fulldev/typography
 
 ## Usage
 
+`Typography` applies [shadcn Typeset](https://ui.shadcn.com/docs/typeset) to the
+HTML inside it. Use native headings, paragraphs, links, lists, tables and code.
+The stylesheet ships with the component.
+
 ```tsx
-import {
-  Typography,
-  TypographyA,
-  TypographyBlockquote,
-  TypographyH1,
-  TypographyH2,
-  TypographyH3,
-  TypographyH4,
-  TypographyInlineCode,
-  TypographyLead,
-  TypographyList,
-  TypographyListItem,
-  TypographyP,
-  TypographyTable,
-  TypographyTableCell,
-  TypographyTableHead,
-  TypographyTableRow,
-} from "@/components/ui/typography"
+import { Typography } from "@/components/ui/typography"
+
+;<Typography render={<article />}>
+  <h2>Visiting the studio</h2>
+  <p>Every Saturday the artists open their studios to visitors.</p>
+  <ul>
+    <li>Doors open at 10 am.</li>
+    <li>The last tour starts at 4 pm.</li>
+  </ul>
+  <blockquote>Bring a sketchbook and draw with us.</blockquote>
+</Typography>
 ```
 
-## Notes
+For a page title or the introduction to a section, use [Heading](/react/components/heading/) and [Text](/react/components/text/) outside this wrapper. They have their own scale.
 
-`Typography` is a Fulldev component, not the shadcn/ui
-[Typeset](https://ui.shadcn.com/docs/typeset) utility. It ships the Typeset
-styles as `typeset.css` next to the component and adds the text primitives
-above.
+## Reading rhythm
+
+`size` sets the base size, line height and space between blocks together.
+
+| Size      | Base     | Leading | Flow    |
+| --------- | -------- | ------- | ------- |
+| `sm`      | 0.875rem | 1.7     | 1.125em |
+| `default` | 1rem     | 1.75    | 1.25em  |
+| `lg`      | 1.125rem | 1.8     | 1.5em   |
+
+Typeset increases the base size by 12.5% below 48rem on screen.
+Wrap wide tables in a div with the `typeset-scroll` class to allow horizontal scrolling.
+
+## Embedded components
+
+Use `data-not-typeset` or the `not-typeset` class on an embedded interface to
+keep its own styles. This includes all descendants.
+
+```tsx
+import { Typography } from "@/components/ui/typography"
+
+;<Typography>
+  <p>Choose an available time.</p>
+  <div data-not-typeset>
+    <BookingForm />
+  </div>
+</Typography>
+```
+
+## Existing sites
+
+The standalone `TypographyH1` through `TypographyH4`, `TypographyLead` and
+other `Typography*` exports remain available with their original slots and
+sizes. Existing imports keep working.
 
 ## API Reference
 
-Source: [`react/src/components/ui/typography.tsx`](https://github.com/fulldotdev/ui/blob/main/react/src/components/ui/typography.tsx)
+[Component source](https://github.com/fulldotdev/ui/blob/main/react/src/components/ui/typography.tsx)

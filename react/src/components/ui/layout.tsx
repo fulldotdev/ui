@@ -13,7 +13,7 @@ function Layout({
       // The theme provider sets the `dark` class before React hydrates.
       suppressHydrationWarning
       className={cn(
-        "overscroll-none scroll-smooth bg-background text-foreground has-data-[variant=inset]:bg-sidebar",
+        "overscroll-none scroll-smooth bg-background text-foreground has-data-[variant=inset]:bg-sidebar motion-reduce:scroll-auto",
         className
       )}
       {...props}

@@ -5,6 +5,8 @@ import { cn } from "cn"
 import { XIcon } from "lucide-react"
 import * as React from "react"
 
+import { Container } from "@/components/ui/container"
+
 const bannerVariants = cva("cn-banner relative flex items-center", {
   variants: {
     variant: {
@@ -74,13 +76,9 @@ function BannerContainer({
 }) {
   const close = React.useContext(BannerContext)
   return (
-    <div
+    <Container
       data-slot="banner-container"
-      className={cn(
-        "relative mx-auto flex w-full max-w-[var(--container,var(--container-7xl))] gap-4 px-[var(--gutter,--spacing(4))]",
-        showClose && "pr-10",
-        className
-      )}
+      className={cn("flex gap-4", showClose && "pr-10", className)}
       {...props}
     >
       {children}
@@ -96,7 +94,7 @@ function BannerContainer({
           <span className="sr-only">{closeLabel}</span>
         </button>
       )}
-    </div>
+    </Container>
   )
 }
 

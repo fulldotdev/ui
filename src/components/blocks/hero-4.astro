@@ -5,17 +5,20 @@ import { Image } from "astro:assets"
 import CheckIcon from "@lucide/astro/icons/check"
 
 import { cn } from "@/lib/utils"
-import { Button } from "@/components/ui/button"
-import { Section, SectionContainer } from "@/components/ui/section"
+import { Heading } from "@/components/ui/heading"
+import {
+  Section,
+  type SectionAction,
+  SectionActions,
+  SectionContainer,
+} from "@/components/ui/section"
+import { Text } from "@/components/ui/text"
 
 type Props = HTMLAttributes<"section"> & {
   title: string
   description: string
   features: string[]
-  buttons: {
-    label: string
-    href: string
-  }[]
+  buttons?: SectionAction[]
   image: {
     src: ImageMetadata
   }
@@ -40,12 +43,12 @@ const {
   {...props}
 >
   <SectionContainer class="relative z-10 flex flex-col items-center gap-8 text-center">
-    <h1 class="max-w-4xl text-4xl leading-[1.1] font-semibold tracking-tight text-balance text-foreground sm:text-5xl lg:text-6xl">
+    <Heading as="h1" size="xl" class="max-w-4xl">
       {title}
-    </h1>
-    <p class="max-w-2xl text-lg leading-relaxed text-balance text-foreground/80">
+    </Heading>
+    <Text variant="lead" class="max-w-2xl text-foreground/80">
       {description}
-    </p>
+    </Text>
     <ul class="flex flex-wrap justify-center gap-x-6 gap-y-2">
       {features.map((feature) => (
         <li class="flex items-start gap-2 text-sm">
@@ -54,18 +57,7 @@ const {
         </li>
       ))}
     </ul>
-    <div class="flex flex-wrap justify-center gap-3">
-      {buttons.map(({ href, label }, index) => (
-        <Button
-          as="a"
-          href={href}
-          size="lg"
-          variant={index === 0 ? "default" : "secondary"}
-        >
-          {label}
-        </Button>
-      ))}
-    </div>
+    <SectionActions buttons={buttons} size="lg" class="justify-center" />
   </SectionContainer>
   <div class="pointer-events-none absolute inset-0 bg-background">
     <Image

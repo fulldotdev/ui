@@ -5,9 +5,10 @@ import { Image } from "astro:assets"
 import ArrowRightIcon from "@lucide/astro/icons/arrow-right"
 
 import { cn } from "@/lib/utils"
-import { Button } from "@/components/ui/button"
 import {
   Section,
+  type SectionAction,
+  SectionActions,
   SectionContainer,
   SectionTitle,
 } from "@/components/ui/section"
@@ -16,10 +17,7 @@ import PlaceholderImage from "@/assets/placeholder.svg"
 type Props = HTMLAttributes<"section"> & {
   title: string
   description: string
-  buttons: {
-    label: string
-    href: string
-  }[]
+  buttons?: SectionAction[]
   services: {
     image?: {
       src: ImageMetadata
@@ -53,17 +51,7 @@ const {
           {description}
         </p>
       </div>
-      <div class="flex flex-wrap gap-3">
-        {buttons.map(({ href, label }, index) => (
-          <Button
-            as="a"
-            href={href}
-            variant={index === 0 ? "default" : "outline"}
-          >
-            {label}
-          </Button>
-        ))}
-      </div>
+      <SectionActions buttons={buttons} secondaryVariant="outline" />
     </div>
     <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
       {services.map((service) => (

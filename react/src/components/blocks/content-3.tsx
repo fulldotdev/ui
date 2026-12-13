@@ -1,9 +1,10 @@
 import * as React from "react"
 
 import { placeholderImage } from "@/lib/placeholder-image"
-import { buttonVariants } from "@/components/ui/button"
 import {
   Section,
+  type SectionAction,
+  SectionActions,
   SectionContainer,
   SectionDescription,
   SectionTitle,
@@ -18,10 +19,7 @@ function Content3({
 }: React.ComponentProps<"section"> & {
   title: string
   description: string
-  buttons: {
-    label: string
-    href: string
-  }[]
+  buttons?: SectionAction[]
   image?: {
     src: string
     srcSet?: string
@@ -40,20 +38,7 @@ function Content3({
               {description}
             </SectionDescription>
           </div>
-          <div className="flex flex-wrap gap-3">
-            {buttons.map(({ href, label }, index) => (
-              <a
-                key={href + label}
-                href={href}
-                className={buttonVariants({
-                  size: "lg",
-                  variant: index === 0 ? "default" : "secondary",
-                })}
-              >
-                {label}
-              </a>
-            ))}
-          </div>
+          <SectionActions buttons={buttons} size="lg" />
         </div>
       </SectionContainer>
       <SectionContainer>

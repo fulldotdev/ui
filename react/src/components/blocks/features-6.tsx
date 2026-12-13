@@ -1,8 +1,9 @@
 import * as React from "react"
 
-import { buttonVariants } from "@/components/ui/button"
 import {
   Section,
+  type SectionAction,
+  SectionActions,
   SectionContainer,
   SectionTitle,
 } from "@/components/ui/section"
@@ -17,10 +18,7 @@ function Features6({
 }: React.ComponentProps<"section"> & {
   title: string
   description: string
-  buttons: {
-    label: string
-    href: string
-  }[]
+  buttons?: SectionAction[]
   features: {
     title: string
     description: string
@@ -34,19 +32,11 @@ function Features6({
           <p className="text-base leading-relaxed text-balance text-muted-foreground">
             {description}
           </p>
-          <div className="mt-2 flex flex-wrap gap-3">
-            {buttons.map(({ href, label }, index) => (
-              <a
-                key={href + label}
-                href={href}
-                className={buttonVariants({
-                  variant: index === 0 ? "default" : "outline",
-                })}
-              >
-                {label}
-              </a>
-            ))}
-          </div>
+          <SectionActions
+            buttons={buttons}
+            secondaryVariant="outline"
+            className="mt-2"
+          />
         </div>
       </SectionContainer>
       <SectionContainer>

@@ -1,9 +1,10 @@
 import { cn } from "cn"
 import * as React from "react"
 
-import { buttonVariants } from "@/components/ui/button"
 import {
   Section,
+  type SectionAction,
+  SectionActions,
   SectionContainer,
   SectionDescription,
   SectionTitle,
@@ -18,10 +19,7 @@ function Cta8({
 }: React.ComponentProps<"section"> & {
   title: string
   description: string
-  buttons: {
-    label: string
-    href: string
-  }[]
+  buttons?: SectionAction[]
 }) {
   return (
     <Section
@@ -34,20 +32,12 @@ function Cta8({
           <SectionTitle className="leading-[1.1]">{title}</SectionTitle>
           <SectionDescription>{description}</SectionDescription>
         </div>
-        <div className="flex flex-wrap justify-center gap-3">
-          {buttons.map(({ href, label }, index) => (
-            <a
-              key={href + label}
-              href={href}
-              className={buttonVariants({
-                size: "lg",
-                variant: index === 0 ? "default" : "outline",
-              })}
-            >
-              {label}
-            </a>
-          ))}
-        </div>
+        <SectionActions
+          buttons={buttons}
+          size="lg"
+          secondaryVariant="outline"
+          className="justify-center"
+        />
       </SectionContainer>
     </Section>
   )

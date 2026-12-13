@@ -1,10 +1,15 @@
 // Run after astro build. Protect the framework switcher and real Liquid previews.
 import assert from "node:assert/strict"
 import { createReadStream, existsSync, statSync } from "node:fs"
+import { readFile } from "node:fs/promises"
 import { createServer } from "node:http"
 import { extname, join, resolve } from "node:path"
 import { after, before, test } from "node:test"
 import { chromium, firefox, webkit } from "playwright"
+
+const examples = JSON.parse(
+  await readFile("liquid/examples/dependencies.json", "utf8")
+)
 
 const root = resolve(process.env.DIST ?? "dist")
 const types = {
@@ -155,7 +160,7 @@ for (const [name, engine] of Object.entries({ chromium, firefox, webkit })) {
         await page
           .locator("main section a[href^='/liquid/components/']")
           .count(),
-        60
+        Object.keys(examples).length
       )
       await page.getByRole("button", { name: "Open menu", exact: true }).click()
       await page
@@ -188,10 +193,6 @@ for (const [name, engine] of Object.entries({ chromium, firefox, webkit })) {
 }
 
 test("every native preview loads its real installed styles and runtime without errors", async () => {
-  const { readFile } = await import("node:fs/promises")
-  const examples = JSON.parse(
-    await readFile("liquid/examples/dependencies.json", "utf8")
-  )
   const browser = await chromium.launch()
   try {
     const page = await browser.newPage()

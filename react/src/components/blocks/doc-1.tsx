@@ -26,7 +26,9 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
+import { Heading } from "@/components/ui/heading"
 import { SectionContainer } from "@/components/ui/section"
+import { Text } from "@/components/ui/text"
 import {
   Toc,
   TocMenu,
@@ -34,11 +36,7 @@ import {
   TocMenuLink,
   TocTitle,
 } from "@/components/ui/toc"
-import {
-  Typography,
-  TypographyH1,
-  TypographyLead,
-} from "@/components/ui/typography"
+import { Typography } from "@/components/ui/typography"
 
 // Copies text and shows a check for a moment; a failed copy can be retried.
 function useCopy() {
@@ -235,12 +233,9 @@ function Doc1({
       <div className="mx-auto flex w-full max-w-160 min-w-0 flex-col gap-10">
         <header className="flex flex-col gap-2">
           <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-            <TypographyH1
-              size="sm"
-              className="min-w-0 text-left tracking-tight text-foreground"
-            >
+            <Heading render={<h1 />} className="min-w-0 text-left">
               {title}
-            </TypographyH1>
+            </Heading>
             <div className="flex shrink-0 items-center gap-2 self-start">
               {copyButton && (
                 <Button
@@ -298,9 +293,9 @@ function Doc1({
               )}
             </div>
           </div>
-          <TypographyLead size="sm" className="max-w-2xl leading-7">
+          <Text className="max-w-2xl leading-7 text-muted-foreground">
             {description}
-          </TypographyLead>
+          </Text>
         </header>
 
         <CopyLabelContext.Provider value={labels.copyCode}>

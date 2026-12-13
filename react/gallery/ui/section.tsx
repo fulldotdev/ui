@@ -1,13 +1,16 @@
 import * as React from "react"
 
-import { Button } from "@/components/ui/button"
+import { Container } from "@/components/ui/container"
+import { Heading } from "@/components/ui/heading"
 import {
   Section,
+  SectionActions,
   SectionContainer,
   SectionDescription,
   SectionTitle,
   sectionVariants,
 } from "@/components/ui/section"
+import { Text } from "@/components/ui/text"
 
 function Example({
   title,
@@ -29,22 +32,13 @@ export default function Demo() {
     <div className="flex flex-col gap-10 py-6">
       <Example title="Default">
         <Section>
-          <SectionContainer className="flex flex-col gap-6">
-            <div className="flex max-w-2xl flex-col gap-3">
-              <p className="text-sm font-medium text-primary">
-                Launch checklist
-              </p>
-              <SectionTitle>Plan the next release</SectionTitle>
-              <SectionDescription>
-                Keep copy, actions, and supporting details aligned in one
-                predictable section.
-              </SectionDescription>
-            </div>
-            <div className="flex flex-wrap gap-3">
-              <Button>Review plan</Button>
-              <Button variant="outline">Open docs</Button>
-            </div>
-          </SectionContainer>
+          <Container className="flex flex-col gap-4">
+            <Heading>Studio visits</Heading>
+            <Text variant="lead">Meet the artists behind the exhibition.</Text>
+            <SectionActions
+              buttons={[{ label: "Plan a visit", href: "#/ui/section" }]}
+            />
+          </Container>
         </Section>
       </Example>
       <Example title="Floating">

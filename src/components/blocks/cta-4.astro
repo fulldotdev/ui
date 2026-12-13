@@ -10,10 +10,11 @@ import {
   AvatarGroup,
   AvatarImage,
 } from "@/components/ui/avatar"
-import { Button } from "@/components/ui/button"
 import { Rating } from "@/components/ui/rating"
 import {
   Section,
+  type SectionAction,
+  SectionActions,
   SectionContainer,
   SectionDescription,
   SectionTitle,
@@ -23,10 +24,7 @@ import PlaceholderImage from "@/assets/placeholder.svg"
 type Props = HTMLAttributes<"section"> & {
   title: string
   description: string
-  buttons: {
-    label: string
-    href: string
-  }[]
+  buttons?: SectionAction[]
   socialProof: {
     avatars: {
       image?: ImageMetadata
@@ -69,18 +67,12 @@ const {
       <SectionTitle class="leading-[1.1]">{title}</SectionTitle>
       <SectionDescription>{description}</SectionDescription>
     </div>
-    <div class="flex flex-wrap justify-center gap-3">
-      {buttons.map(({ href, label }, index) => (
-        <Button
-          as="a"
-          href={href}
-          size="lg"
-          variant={index === 0 ? "default" : "outline"}
-        >
-          {label}
-        </Button>
-      ))}
-    </div>
+    <SectionActions
+      buttons={buttons}
+      size="lg"
+      secondaryVariant="outline"
+      class="justify-center"
+    />
     <div class="flex items-center gap-3">
       <AvatarGroup aria-hidden="true">
         {socialProof.avatars.map((avatar) => (

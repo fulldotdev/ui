@@ -1,6 +1,5 @@
 import * as React from "react"
 
-import { buttonVariants } from "@/components/ui/button"
 import {
   Card,
   CardContent,
@@ -11,6 +10,8 @@ import {
 import { Price, PriceUnit, PriceValue } from "@/components/ui/price"
 import {
   Section,
+  type SectionAction,
+  SectionActions,
   SectionContainer,
   SectionTitle,
 } from "@/components/ui/section"
@@ -26,10 +27,7 @@ function Products4({
 }: React.ComponentProps<"section"> & {
   title: string
   description: string
-  buttons: {
-    label: string
-    href: string
-  }[]
+  buttons?: SectionAction[]
   locale?: string
   discountLabel?: string
   products: {
@@ -60,13 +58,11 @@ function Products4({
               {description}
             </p>
           </div>
-          <div className="flex flex-shrink-0 flex-wrap gap-3">
-            {buttons.map(({ href, label }) => (
-              <a key={href + label} href={href} className={buttonVariants()}>
-                {label}
-              </a>
-            ))}
-          </div>
+          <SectionActions
+            buttons={buttons}
+            secondaryVariant="default"
+            className="flex-shrink-0"
+          />
         </div>
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {products.map((product) => (

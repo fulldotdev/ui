@@ -4,9 +4,10 @@ import type { HTMLAttributes } from "astro/types"
 import { Image } from "astro:assets"
 
 import { cn } from "@/lib/utils"
-import { Button } from "@/components/ui/button"
 import {
   Section,
+  type SectionAction,
+  SectionActions,
   SectionContainer,
   SectionDescription,
   SectionTitle,
@@ -16,10 +17,7 @@ import PlaceholderImage from "@/assets/placeholder.svg"
 type Props = HTMLAttributes<"section"> & {
   title: string
   description: string
-  buttons: {
-    label: string
-    href: string
-  }[]
+  buttons?: SectionAction[]
   image?: {
     src: ImageMetadata
     alt: string
@@ -43,18 +41,7 @@ const {
         <SectionTitle>{title}</SectionTitle>
         <SectionDescription class="mt-4">{description}</SectionDescription>
       </div>
-      <div class="flex flex-wrap gap-3">
-        {buttons.map(({ href, label }, index) => (
-          <Button
-            as="a"
-            href={href}
-            size="lg"
-            variant={index === 0 ? "default" : "secondary"}
-          >
-            {label}
-          </Button>
-        ))}
-      </div>
+      <SectionActions buttons={buttons} size="lg" />
     </div>
   </SectionContainer>
   <SectionContainer>

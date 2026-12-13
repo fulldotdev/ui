@@ -1,7 +1,9 @@
 import * as React from "react"
 
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
+import { Heading } from "@/components/ui/heading"
 import { Section, SectionContainer } from "@/components/ui/section"
+import { Text } from "@/components/ui/text"
 
 function Article1({
   title,
@@ -33,12 +35,12 @@ function Article1({
         <article className="flex flex-col gap-8">
           <header className="flex flex-col gap-6">
             <div className="flex flex-col gap-4">
-              <h1 className="text-4xl leading-tight font-semibold tracking-tight text-balance sm:text-5xl">
+              <Heading render={<h1 />} size="lg" className="leading-tight">
                 {title}
-              </h1>
-              <p className="text-lg leading-8 text-balance text-muted-foreground">
+              </Heading>
+              <Text variant="lead" className="leading-8">
                 {description}
-              </p>
+              </Text>
             </div>
             <div className="flex items-center gap-3">
               <Avatar size="lg" aria-hidden="true">
