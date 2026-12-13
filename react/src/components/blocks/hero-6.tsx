@@ -7,6 +7,7 @@ import {
   AvatarGroup,
   AvatarImage,
 } from "@/components/ui/avatar"
+import { Heading } from "@/components/ui/heading"
 import { Rating } from "@/components/ui/rating"
 import {
   Section,
@@ -14,6 +15,7 @@ import {
   SectionActions,
   SectionContainer,
 } from "@/components/ui/section"
+import { Text } from "@/components/ui/text"
 
 function Hero6({
   title,
@@ -61,12 +63,10 @@ function Hero6({
         />
         <div className="flex flex-col gap-6">
           <div className="flex flex-col gap-4">
-            <h1 className="font-heading text-4xl leading-[1.1] font-semibold tracking-tight text-balance text-foreground sm:text-5xl">
+            <Heading render={<h1 />} size="lg">
               {title}
-            </h1>
-            <p className="text-lg leading-relaxed text-muted-foreground">
-              {description}
-            </p>
+            </Heading>
+            <Text variant="lead">{description}</Text>
           </div>
           <ul className="flex flex-col gap-3">
             {features.map((feature) => (

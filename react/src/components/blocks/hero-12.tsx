@@ -1,6 +1,7 @@
 import { cn } from "cn"
 import * as React from "react"
 
+import { Heading } from "@/components/ui/heading"
 import {
   Section,
   type SectionAction,
@@ -31,9 +32,9 @@ function Hero12({
     <Section className={cn("gap-8 pt-8", className)} {...props}>
       <SectionContainer className="flex flex-col gap-8 border-y py-8">
         <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
-          <h1 className="max-w-xl font-heading text-2xl leading-[1.2] font-semibold tracking-tight text-balance text-foreground sm:text-3xl">
+          <Heading render={<h1 />} size="sm" className="max-w-xl">
             {title}
-          </h1>
+          </Heading>
           <p className="max-w-md text-base leading-relaxed text-balance text-muted-foreground">
             {description}
           </p>

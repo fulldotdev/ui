@@ -294,3 +294,50 @@ test("Astro and React section actions keep long labels inside a narrow panel", a
     assert.ok(fits, path)
   }
 })
+
+test("site heading sizes leave prose alone and long display titles fit on mobile", async (t) => {
+  const page = await browser.newPage()
+  t.after(() => page.close())
+  for (const [doc, hero] of [
+    ["/preview/astro/doc-1/", "/preview/astro/hero-1/"],
+    ["/preview/react/#/blocks/doc-1", "/preview/react/#/blocks/hero-1"],
+  ]) {
+    // At desktop size the preset's responsive classes must still use the site scale.
+    await page.setViewportSize({ width: 1280, height: 800 })
+    await page.goto(origin + doc)
+    const prose = page.locator(".typeset h2").first()
+    const before = await prose.evaluate((el) => getComputedStyle(el).fontSize)
+    await page.evaluate(() => {
+      document.documentElement.style.setProperty("--heading-default", "42px")
+    })
+    const title = page.locator("h1")
+    assert.equal(
+      await title.evaluate((el) => getComputedStyle(el).fontSize),
+      "42px"
+    )
+    assert.equal(
+      await prose.evaluate((el) => getComputedStyle(el).fontSize),
+      before
+    )
+
+    await page.goto(origin + hero)
+    const display = page.locator('h1[data-size="xl"]')
+    const size = await display.evaluate((el) => {
+      document.documentElement.style.setProperty(
+        "--heading-xl",
+        "clamp(3rem, 7.5vw, 8rem)"
+      )
+      return getComputedStyle(el).fontSize
+    })
+    assert.equal(size, "96px", hero)
+    await page.setViewportSize({ width: 320, height: 800 })
+    const fits = await display.evaluate((el) => {
+      el.textContent = "Productaansprakelijkheidsverzekering"
+      return (
+        el.scrollWidth <= el.clientWidth &&
+        document.documentElement.scrollWidth <= innerWidth
+      )
+    })
+    assert.ok(fits, hero)
+  }
+})

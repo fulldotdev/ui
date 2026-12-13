@@ -1,23 +1,6 @@
 import * as React from "react"
 
-import {
-  Typography,
-  TypographyA,
-  TypographyBlockquote,
-  TypographyH1,
-  TypographyH2,
-  TypographyH3,
-  TypographyH4,
-  TypographyInlineCode,
-  TypographyLead,
-  TypographyList,
-  TypographyListItem,
-  TypographyP,
-  TypographyTable,
-  TypographyTableCell,
-  TypographyTableHead,
-  TypographyTableRow,
-} from "@/components/ui/typography"
+import { Typography } from "@/components/ui/typography"
 
 function Example({
   title,
@@ -59,47 +42,6 @@ export default function Demo() {
         <Typography size="lg" className="max-w-xs">
           <p>Large prose for long reads.</p>
         </Typography>
-      </Example>
-      <Example title="Parts">
-        <div className="flex max-w-prose flex-col">
-          <TypographyH1>Heading one</TypographyH1>
-          <TypographyLead>A lead paragraph introduces the page.</TypographyLead>
-          <TypographyH2 className="mt-10">Heading two</TypographyH2>
-          <TypographyH3 className="mt-8">Heading three</TypographyH3>
-          <TypographyH4 className="mt-6">Heading four</TypographyH4>
-          <TypographyP>
-            A paragraph with{" "}
-            <TypographyInlineCode>inline code</TypographyInlineCode> and a{" "}
-            <TypographyA href="#/ui/typography">link</TypographyA>.
-          </TypographyP>
-          <TypographyBlockquote>A quote stands apart.</TypographyBlockquote>
-          <TypographyList>
-            <TypographyListItem>Unordered item</TypographyListItem>
-            <TypographyListItem>Another item</TypographyListItem>
-          </TypographyList>
-          <TypographyList as="ol" size="sm">
-            <TypographyListItem size="sm">First step</TypographyListItem>
-            <TypographyListItem size="sm">Second step</TypographyListItem>
-          </TypographyList>
-          <TypographyTable>
-            <thead>
-              <TypographyTableRow>
-                <TypographyTableHead>Plan</TypographyTableHead>
-                <TypographyTableHead align="right">Price</TypographyTableHead>
-              </TypographyTableRow>
-            </thead>
-            <tbody>
-              <TypographyTableRow>
-                <TypographyTableCell>Starter</TypographyTableCell>
-                <TypographyTableCell align="right">€9</TypographyTableCell>
-              </TypographyTableRow>
-              <TypographyTableRow>
-                <TypographyTableCell>Team</TypographyTableCell>
-                <TypographyTableCell align="right">€29</TypographyTableCell>
-              </TypographyTableRow>
-            </tbody>
-          </TypographyTable>
-        </div>
       </Example>
     </div>
   )

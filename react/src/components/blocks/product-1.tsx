@@ -1,6 +1,7 @@
 import * as React from "react"
 
 import { Badge } from "@/components/ui/badge"
+import { Heading } from "@/components/ui/heading"
 import { Price, PriceUnit, PriceValue } from "@/components/ui/price"
 import {
   Section,
@@ -8,6 +9,7 @@ import {
   SectionActions,
   SectionContainer,
 } from "@/components/ui/section"
+import { Text } from "@/components/ui/text"
 
 function Product1({
   badge,
@@ -60,12 +62,12 @@ function Product1({
           <Badge variant="secondary" className="w-fit">
             {badge}
           </Badge>
-          <h1 className="font-heading text-4xl font-semibold tracking-tight text-balance sm:text-5xl">
+          <Heading render={<h1 />} size="lg">
             {title}
-          </h1>
-          <p className="text-lg leading-8 text-muted-foreground">
+          </Heading>
+          <Text variant="lead" className="leading-8">
             {description}
-          </p>
+          </Text>
           <Price>
             <PriceValue
               price={price.value}

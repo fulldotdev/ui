@@ -7,6 +7,7 @@ import {
   AvatarGroup,
   AvatarImage,
 } from "@/components/ui/avatar"
+import { Heading } from "@/components/ui/heading"
 import { Rating } from "@/components/ui/rating"
 import {
   Section,
@@ -14,6 +15,7 @@ import {
   SectionActions,
   SectionContainer,
 } from "@/components/ui/section"
+import { Text } from "@/components/ui/text"
 
 function Hero10({
   className,
@@ -50,12 +52,12 @@ function Hero10({
     >
       <SectionContainer className="relative z-10 grid gap-8 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center">
         <div className="flex flex-col gap-5">
-          <h1 className="font-heading text-4xl leading-[1.1] font-semibold tracking-tight text-balance text-foreground sm:text-5xl">
+          <Heading render={<h1 />} size="lg">
             {title}
-          </h1>
-          <p className="max-w-2xl text-lg leading-relaxed text-foreground/80">
+          </Heading>
+          <Text variant="lead" className="max-w-2xl text-foreground/80">
             {description}
-          </p>
+          </Text>
         </div>
         <div className="flex shrink-0 flex-col gap-5">
           <SectionActions buttons={buttons} size="lg" className="*:w-full" />

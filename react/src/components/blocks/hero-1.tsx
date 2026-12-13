@@ -1,6 +1,7 @@
 import * as React from "react"
 
 import { Badge } from "@/components/ui/badge"
+import { Heading } from "@/components/ui/heading"
 import {
   Section,
   type SectionAction,
@@ -40,9 +41,9 @@ function Hero1({
             {badge.label}
           </Badge>
         )}
-        <h1 className="max-w-4xl font-heading text-4xl leading-[1.1] font-semibold tracking-tight text-balance text-foreground sm:text-5xl lg:text-6xl">
+        <Heading render={<h1 />} size="xl" className="max-w-4xl">
           {title}
-        </h1>
+        </Heading>
         <SectionDescription className="max-w-2xl">
           {description}
         </SectionDescription>

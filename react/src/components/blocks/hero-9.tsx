@@ -8,6 +8,7 @@ import {
   AvatarGroup,
   AvatarImage,
 } from "@/components/ui/avatar"
+import { Heading } from "@/components/ui/heading"
 import { Rating } from "@/components/ui/rating"
 import {
   Section,
@@ -15,6 +16,7 @@ import {
   SectionActions,
   SectionContainer,
 } from "@/components/ui/section"
+import { Text } from "@/components/ui/text"
 
 function Hero9({
   className,
@@ -54,12 +56,12 @@ function Hero9({
       <SectionContainer className="grid gap-12 lg:grid-cols-2 lg:items-center">
         <div className="relative z-10 flex flex-col gap-6">
           <div className="flex flex-col gap-4">
-            <h1 className="font-heading text-4xl leading-[1.1] font-semibold tracking-tight text-balance text-foreground sm:text-5xl">
+            <Heading render={<h1 />} size="lg">
               {title}
-            </h1>
-            <p className="text-lg leading-relaxed text-foreground/80">
+            </Heading>
+            <Text variant="lead" className="text-foreground/80">
               {description}
-            </p>
+            </Text>
           </div>
           <ul className="flex flex-col gap-3">
             {features.map((feature) => (

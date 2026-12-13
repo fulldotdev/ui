@@ -2,12 +2,14 @@ import { cn } from "cn"
 import { CheckIcon } from "lucide-react"
 import * as React from "react"
 
+import { Heading } from "@/components/ui/heading"
 import {
   Section,
   type SectionAction,
   SectionActions,
   SectionContainer,
 } from "@/components/ui/section"
+import { Text } from "@/components/ui/text"
 
 function Hero4({
   className,
@@ -38,12 +40,12 @@ function Hero4({
       {...props}
     >
       <SectionContainer className="relative z-10 flex flex-col items-center gap-8 text-center">
-        <h1 className="max-w-4xl font-heading text-4xl leading-[1.1] font-semibold tracking-tight text-balance text-foreground sm:text-5xl lg:text-6xl">
+        <Heading render={<h1 />} size="xl" className="max-w-4xl">
           {title}
-        </h1>
-        <p className="max-w-2xl text-lg leading-relaxed text-balance text-foreground/80">
+        </Heading>
+        <Text variant="lead" className="max-w-2xl text-foreground/80">
           {description}
-        </p>
+        </Text>
         <ul className="flex flex-wrap justify-center gap-x-6 gap-y-2">
           {features.map((feature) => (
             <li key={feature} className="flex items-start gap-2 text-sm">

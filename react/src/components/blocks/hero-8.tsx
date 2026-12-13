@@ -1,11 +1,13 @@
 import * as React from "react"
 
+import { Heading } from "@/components/ui/heading"
 import {
   Section,
   type SectionAction,
   SectionActions,
   SectionContainer,
 } from "@/components/ui/section"
+import { Text } from "@/components/ui/text"
 
 function Hero8({
   title,
@@ -30,12 +32,10 @@ function Hero8({
       <SectionContainer className="grid gap-12 lg:grid-cols-[1fr_3fr] lg:items-center lg:gap-0">
         <div className="flex flex-col gap-6 lg:pr-12">
           <div className="flex flex-col gap-4">
-            <h1 className="font-heading text-4xl leading-[1.1] font-semibold tracking-tight text-balance text-foreground sm:text-5xl">
+            <Heading render={<h1 />} size="lg">
               {title}
-            </h1>
-            <p className="text-lg leading-relaxed text-muted-foreground">
-              {description}
-            </p>
+            </Heading>
+            <Text variant="lead">{description}</Text>
           </div>
           <SectionActions buttons={buttons} size="lg" />
         </div>

@@ -20,12 +20,10 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
+import { Heading } from "@/components/ui/heading"
 import { SectionContainer } from "@/components/ui/section"
-import {
-  Typography,
-  TypographyH1,
-  TypographyLead,
-} from "@/components/ui/typography"
+import { Text } from "@/components/ui/text"
+import { Typography } from "@/components/ui/typography"
 
 // Copies text and shows a check for a moment; a failed copy can be retried.
 function useCopy() {
@@ -146,12 +144,12 @@ function Blocks1({
       <div className="mx-auto flex w-full max-w-[84rem] flex-col gap-10">
         <header className="flex flex-col gap-4 border-b pb-8 sm:flex-row sm:items-start sm:justify-between">
           <div className="flex max-w-3xl min-w-0 flex-1 flex-col gap-2">
-            <TypographyH1 className="text-left text-3xl tracking-tight text-foreground sm:text-4xl">
+            <Heading render={<h1 />} className="min-w-0 text-left">
               {title}
-            </TypographyH1>
-            <TypographyLead className="max-w-2xl text-base leading-7">
+            </Heading>
+            <Text className="max-w-2xl leading-7 text-muted-foreground">
               {description}
-            </TypographyLead>
+            </Text>
           </div>
           <div className="flex shrink-0 items-center gap-2 self-start">
             {copyButton && (

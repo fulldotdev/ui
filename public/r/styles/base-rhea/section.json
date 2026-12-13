@@ -2,9 +2,12 @@
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "section",
   "title": "Section",
-  "description": "A layout component for organizing page content into sections.",
+  "description": "Vertical spacing and surface styles for a section of a page.",
   "registryDependencies": [
-    "@fulldev/button"
+    "@fulldev/button",
+    "@fulldev/container",
+    "@fulldev/heading",
+    "@fulldev/text"
   ],
   "files": [
     {
@@ -14,7 +17,7 @@
     },
     {
       "path": "src/components/ui/section/section-container.astro",
-      "content": "---\nimport type { HTMLAttributes } from \"astro/types\"\n\nimport { cn } from \"@/lib/utils\"\n\ntype Props = HTMLAttributes<\"div\">\n\nconst {\n  class: className,\n  \"data-slot\": dataSlot = \"section-container\",\n  ...props\n} = Astro.props\n---\n\n<div\n  data-slot={dataSlot}\n  class={cn(\n    \"relative mx-auto w-full max-w-[var(--container,var(--container-7xl))] px-[var(--gutter,--spacing(4))]\",\n    className\n  )}\n  {...props}\n>\n  <slot />\n</div>\n",
+      "content": "---\nimport type { HTMLAttributes } from \"astro/types\"\n\nimport { Container } from \"@/components/ui/container\"\n\ntype Props = HTMLAttributes<\"div\">\n\nconst { \"data-slot\": dataSlot = \"section-container\", ...props } = Astro.props\n---\n\n<Container data-slot={dataSlot} {...props}>\n  <slot />\n</Container>\n",
       "type": "registry:ui"
     },
     {
@@ -24,12 +27,12 @@
     },
     {
       "path": "src/components/ui/section/section-title.astro",
-      "content": "---\nimport type { HTMLTag, Polymorphic } from \"astro/types\"\n\nimport { cn } from \"@/lib/utils\"\n\ntype Props<Tag extends HTMLTag = \"h2\"> = Polymorphic<{ as: Tag }>\n\nconst { as: Tag = \"h2\", class: className, ...props } = Astro.props\n---\n\n<Tag\n  data-slot=\"section-title\"\n  class={cn(\n    \"font-heading text-3xl font-medium tracking-tight text-balance text-foreground sm:text-4xl\",\n    className\n  )}\n  {...props}\n>\n  <slot />\n</Tag>\n",
+      "content": "---\nimport type { HTMLTag, Polymorphic } from \"astro/types\"\n\nimport { Heading, type HeadingSize } from \"@/components/ui/heading\"\n\ntype Props<Tag extends HTMLTag = \"h2\"> = Polymorphic<{\n  as: Tag\n  size?: HeadingSize\n}>\n\nconst { as = \"h2\", ...props } = Astro.props\n---\n\n<Heading as={as} data-slot=\"section-title\" {...props}>\n  <slot />\n</Heading>\n",
       "type": "registry:ui"
     },
     {
       "path": "src/components/ui/section/section-description.astro",
-      "content": "---\nimport type { HTMLAttributes } from \"astro/types\"\n\nimport { cn } from \"@/lib/utils\"\n\ntype Props = HTMLAttributes<\"p\">\n\nconst { class: className, ...props } = Astro.props\n---\n\n<p\n  data-slot=\"section-description\"\n  class={cn(\n    \"text-lg leading-relaxed text-balance text-muted-foreground\",\n    className\n  )}\n  {...props}\n>\n  <slot />\n</p>\n",
+      "content": "---\nimport type { HTMLAttributes } from \"astro/types\"\n\nimport { Text } from \"@/components/ui/text\"\n\ntype Props = HTMLAttributes<\"p\">\n\nconst props = Astro.props\n---\n\n<Text variant=\"lead\" data-slot=\"section-description\" {...props}>\n  <slot />\n</Text>\n",
       "type": "registry:ui"
     },
     {

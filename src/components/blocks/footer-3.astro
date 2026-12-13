@@ -2,9 +2,9 @@
 import type { HTMLAttributes } from "astro/types"
 
 import { cn } from "@/lib/utils"
+import { Container } from "@/components/ui/container"
 import { Icon } from "@/components/ui/icon"
 import { Logo, LogoText } from "@/components/ui/logo"
-import { Section, SectionContainer } from "@/components/ui/section"
 import { Separator } from "@/components/ui/separator"
 
 type Props = HTMLAttributes<"footer"> & {
@@ -45,68 +45,70 @@ const {
 } = Astro.props
 ---
 
-<footer class={cn("", className)} {...props}>
-  <Section class="py-16 lg:py-20">
-    <SectionContainer class="flex flex-col gap-8">
-      <div class="grid gap-10 lg:grid-cols-[1fr_2fr]">
-        <div class="flex flex-col gap-5">
-          <Logo href={brandHref}>
-            <LogoText>{brandName}</LogoText>
-          </Logo>
-          <p class="max-w-xs text-sm leading-relaxed text-muted-foreground">
-            {description}
-          </p>
-          {socials.length > 0 && (
-            <div class="flex items-center gap-3">
-              {socials.map((social) => (
-                <a
-                  href={social.href}
-                  class="text-muted-foreground transition-colors hover:text-foreground"
-                  aria-label={social.label}
-                >
-                  <Icon name={social.icon} href={social.href} class="size-4" />
-                </a>
+<footer
+  data-slot="footer"
+  class={cn("relative w-full bg-background py-16 lg:py-20", className)}
+  {...props}
+>
+  <Container data-slot="section-container" class="flex flex-col gap-8">
+    <div class="grid gap-10 lg:grid-cols-[1fr_2fr]">
+      <div class="flex flex-col gap-5">
+        <Logo href={brandHref}>
+          <LogoText>{brandName}</LogoText>
+        </Logo>
+        <p class="max-w-xs text-sm leading-relaxed text-muted-foreground">
+          {description}
+        </p>
+        {socials.length > 0 && (
+          <div class="flex items-center gap-3">
+            {socials.map((social) => (
+              <a
+                href={social.href}
+                class="text-muted-foreground transition-colors hover:text-foreground"
+                aria-label={social.label}
+              >
+                <Icon name={social.icon} href={social.href} class="size-4" />
+              </a>
+            ))}
+          </div>
+        )}
+      </div>
+      <div class="grid gap-8 sm:grid-cols-3">
+        {columns.map((column) => (
+          <div class="flex flex-col gap-3">
+            <h2 class="text-sm font-medium">{column.title}</h2>
+            <ul class="flex flex-col gap-2.5">
+              {column.links.map((link) => (
+                <li>
+                  <a
+                    href={link.href}
+                    class="text-sm text-muted-foreground transition-colors hover:text-foreground"
+                  >
+                    {link.label}
+                  </a>
+                </li>
               ))}
-            </div>
-          )}
-        </div>
-        <div class="grid gap-8 sm:grid-cols-3">
-          {columns.map((column) => (
-            <div class="flex flex-col gap-3">
-              <h2 class="text-sm font-medium">{column.title}</h2>
-              <ul class="flex flex-col gap-2.5">
-                {column.links.map((link) => (
-                  <li>
-                    <a
-                      href={link.href}
-                      class="text-sm text-muted-foreground transition-colors hover:text-foreground"
-                    >
-                      {link.label}
-                    </a>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ))}
-        </div>
+            </ul>
+          </div>
+        ))}
       </div>
-      <Separator />
-      <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <p class="text-sm text-muted-foreground">{copyright}</p>
-        <nav
-          aria-label={navigationLabel}
-          class="flex flex-wrap items-center gap-x-5 gap-y-2"
-        >
-          {bottomLinks.map((link) => (
-            <a
-              href={link.href}
-              class="text-sm text-muted-foreground transition-colors hover:text-foreground"
-            >
-              {link.label}
-            </a>
-          ))}
-        </nav>
-      </div>
-    </SectionContainer>
-  </Section>
+    </div>
+    <Separator />
+    <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+      <p class="text-sm text-muted-foreground">{copyright}</p>
+      <nav
+        aria-label={navigationLabel}
+        class="flex flex-wrap items-center gap-x-5 gap-y-2"
+      >
+        {bottomLinks.map((link) => (
+          <a
+            href={link.href}
+            class="text-sm text-muted-foreground transition-colors hover:text-foreground"
+          >
+            {link.label}
+          </a>
+        ))}
+      </nav>
+    </div>
+  </Container>
 </footer>

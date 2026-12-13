@@ -1,73 +1,8 @@
 ---
 type: doc
 title: Section
-description: A layout component for organizing page content into sections.
-sidebar:
-  badge:
-    text: ⋅
-    variant: success
+description: Vertical spacing and surface styles for a section of a page.
 ---
-
-Use `SectionTitle` and `SectionDescription` for consistent section headings
-and supporting copy. Both forward HTML attributes; `SectionTitle` also
-accepts `as` to select the heading level.
-
-```astro
----
-import {
-  Section,
-  SectionContainer,
-  SectionDescription,
-  SectionTitle,
-} from "@/components/ui/section"
----
-
-<Section id="services">
-  <SectionContainer class="flex flex-col gap-4">
-    <SectionTitle>Services</SectionTitle>
-    <SectionDescription>How we can help.</SectionDescription>
-  </SectionContainer>
-</Section>
-```
-
-For full page examples, browse the [block examples](/blocks/).
-
-```astro live props={{ name: 'section' }}
----
-import { Button } from "@/components/ui/button"
-import { Section, SectionContainer } from "@/components/ui/section"
----
-
-<Section>
-  <SectionContainer class="flex flex-col gap-6">
-    <div class="flex max-w-2xl flex-col gap-3">
-      <p class="text-primary text-sm font-medium">Launch checklist</p>
-      <h2 class="text-3xl font-semibold tracking-tight">
-        Plan the next release
-      </h2>
-      <p class="text-muted-foreground leading-7">
-        Keep copy, actions, and supporting details aligned in one predictable
-        section.
-      </p>
-    </div>
-    <div class="border-border grid gap-3 border-t pt-6 sm:grid-cols-3">
-      <p class="text-sm">
-        <span class="font-medium">01</span> Scope
-      </p>
-      <p class="text-sm">
-        <span class="font-medium">02</span> Review
-      </p>
-      <p class="text-sm">
-        <span class="font-medium">03</span> Ship
-      </p>
-    </div>
-    <div class="flex flex-wrap gap-3">
-      <Button>Review plan</Button>
-      <Button variant="outline">Open docs</Button>
-    </div>
-  </SectionContainer>
-</Section>
-```
 
 ## Installation
 
@@ -77,48 +12,38 @@ npx shadcn@latest add @fulldev/section
 
 ## Usage
 
-```ts
-import {
-  Section,
-  SectionActions,
-  SectionContainer,
-} from "@/components/ui/section"
-```
+Use [Container](/components/container/) to align content horizontally. A [Heading](/components/heading/), [Text](/components/text/) and action row can appear in any order. Keep a full-width image or interactive scene outside the container.
 
-```astro
+```astro live props={{ name: 'section' }}
+---
+import { Container } from "@/components/ui/container"
+import { Heading } from "@/components/ui/heading"
+import { Section, SectionActions } from "@/components/ui/section"
+import { Text } from "@/components/ui/text"
+---
+
 <Section>
-  <SectionContainer class="flex flex-col gap-4">
-    <h2 class="text-2xl font-semibold">Release notes</h2>
-    <p>Use the container for the section content you want aligned.</p>
-  </SectionContainer>
+  <Container class="flex flex-col gap-4">
+    <Heading>Studio visits</Heading>
+    <Text variant="lead">Meet the artists behind the exhibition.</Text>
+    <SectionActions
+      buttons={[{ label: "Plan a visit", href: "#section-actions" }]}
+    />
+  </Container>
 </Section>
 ```
 
-## Examples
+## Spacing
 
-```astro live
----
-import { Section, SectionContainer } from "@/components/ui/section"
----
+Set `--section-padding` for vertical padding and `--section-content-gap` for the
+space between direct children of `Section`. Both default to your style. A single
+container controls its own grid or flex gap. Use `variant="floating"` for an inset panel.
 
-<Section variant="floating">
-  <SectionContainer class="flex flex-col gap-6">
-    <div class="flex max-w-2xl flex-col gap-3">
-      <p class="text-primary text-sm font-medium">Customer story</p>
-      <h2 class="text-3xl font-semibold tracking-tight">
-        A quieter layout for long-form copy
-      </h2>
-      <p class="text-muted-foreground leading-7">
-        Floating sections frame a focused slice of content without changing the
-        page width contract.
-      </p>
-    </div>
-    <blockquote class="border-primary/40 text-muted-foreground border-l-2 pl-4 text-sm leading-6">
-      "The section feels separate from the surrounding page, while still using
-      the same layout rhythm."
-    </blockquote>
-  </SectionContainer>
-</Section>
+```css
+:root {
+  --section-padding: 6rem;
+  --section-content-gap: 3rem;
+}
 ```
 
 ## Section actions
@@ -146,39 +71,13 @@ Style the row with `[data-slot="section-actions"]`. The links expose
 `data-slot="button"`, `data-variant` and `data-size`. Installing
 `@fulldev/section` also installs the button component.
 
-## Notes
+## Existing sites
 
-- `Section` controls spacing and surface treatment.
-- `SectionContainer` keeps the inner width and horizontal padding consistent.
-  It sets no layout of its own: add the flex or grid classes and gap your
-  content needs, such as `class="flex flex-col gap-8"`.
-- Use `class` on `Section` when a specific page needs custom vertical spacing.
-
-## Site-wide width, gutter, and spacing
-
-Section, header and banner share a width and gutter. Set the padding and gap
-of sections independently in the same stylesheet.
-
-| Variable                | Default                     | Sets                                                   |
-| ----------------------- | --------------------------- | ------------------------------------------------------ |
-| `--container`           | `80rem` (`max-w-7xl`)       | Content width of the containers and floating variants. |
-| `--gutter`              | `--spacing(4)` (`px-4`)     | Horizontal padding of the containers.                  |
-| `--section-padding`     | Set by your shadcn/ui style | Vertical padding of `Section`.                         |
-| `--section-content-gap` | Set by your shadcn/ui style | Space between direct children of `Section`.            |
-
-```css title="src/styles/global.css"
-:root {
-  --container: 1152px;
-  --gutter: 1.5rem;
-  --section-padding: 6rem;
-  --section-content-gap: 3rem;
-}
-```
-
-A `class` on a component still wins over the variable, for example
-`<Section class="py-8">`. Components installed before these variables existed
-read them after you reinstall them.
+`SectionContainer`, `SectionTitle` and `SectionDescription` still render the original
+`section-container`, `section-title` and `section-description` slots. They use
+the same primitives as `Container`, `Heading` and `Text variant="lead"`. Keep
+them where site CSS targets those slots.
 
 ## API Reference
 
-See the [GitHub source code](https://github.com/fulldotdev/ui/tree/main/src/components/ui/section) for more information on props.
+[Component source](https://github.com/fulldotdev/ui/tree/main/src/components/ui/section)

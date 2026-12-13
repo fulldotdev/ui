@@ -1,7 +1,7 @@
 ---
 type: doc
 title: Section
-description: A layout component for organizing page content into sections.
+description: Vertical spacing and surface styles for a section of a page.
 ---
 
 <Example name="section" />
@@ -14,15 +14,36 @@ npx shadcn@latest add @fulldev/section
 
 ## Usage
 
+Use [Container](/react/components/container/) to align content horizontally. A [Heading](/react/components/heading/), [Text](/react/components/text/) and action row can appear in any order. Keep a full-width image or interactive scene outside the container.
+
 ```tsx
-import {
-  Section,
-  SectionActions,
-  SectionContainer,
-  SectionDescription,
-  SectionTitle,
-  sectionVariants,
-} from "@/components/ui/section"
+import { Container } from "@/components/ui/container"
+import { Heading } from "@/components/ui/heading"
+import { Section, SectionActions } from "@/components/ui/section"
+import { Text } from "@/components/ui/text"
+
+;<Section>
+  <Container className="flex flex-col gap-4">
+    <Heading>Studio visits</Heading>
+    <Text variant="lead">Meet the artists behind the exhibition.</Text>
+    <SectionActions
+      buttons={[{ label: "Plan a visit", href: "#section-actions" }]}
+    />
+  </Container>
+</Section>
+```
+
+## Spacing
+
+Set `--section-padding` for vertical padding and `--section-content-gap` for the
+space between direct children of `Section`. Both default to your style. A single
+container controls its own grid or flex gap. Use `variant="floating"` for an inset panel.
+
+```css
+:root {
+  --section-padding: 6rem;
+  --section-content-gap: 3rem;
+}
 ```
 
 ## Section actions
@@ -50,12 +71,13 @@ Style the row with `[data-slot="section-actions"]`. The links expose
 `data-slot="button"`, `data-variant` and `data-size`. Installing
 `@fulldev/section` also installs the button component.
 
-## Spacing
+## Existing sites
 
-Set `--section-padding` for vertical padding and `--section-content-gap` for the
-space between direct children of `Section`. Both default to your style.
-A `className` such as `gap-8` overrides the gap on one section.
+`SectionContainer`, `SectionTitle` and `SectionDescription` still render the original
+`section-container`, `section-title` and `section-description` slots. They use
+the same primitives as `Container`, `Heading` and `Text variant="lead"`. Keep
+them where site CSS targets those slots.
 
 ## API Reference
 
-Source: [`react/src/components/ui/section.tsx`](https://github.com/fulldotdev/ui/blob/main/react/src/components/ui/section.tsx)
+[Component source](https://github.com/fulldotdev/ui/blob/main/react/src/components/ui/section.tsx)
