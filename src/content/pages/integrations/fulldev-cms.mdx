@@ -1,0 +1,28 @@
+---
+type: doc
+title: "Fulldev CMS"
+description: "Choose which collection fields editors can change on an Astro page and send the proposed changes to GitHub for review."
+---
+
+## Keep the collection in charge
+
+Start with the [shipping entry](/integrations/content-collections/). Render `entry.data.title` and `entry.data.description` in your page. The standalone editor uses explicit field names on the text you want to make editable.
+
+```astro
+<header>
+  <h1 data-cms="title">{entry.data.title}</h1>
+  <p data-cms="description">{entry.data.description}</p>
+</header>
+```
+
+Keep the imported [accordion](/components/accordion/) or [FAQ block](/blocks/faqs/) responsible for displaying the questions. This example exposes two top-level strings. Editing nested questions needs a collection editor such as [Keystatic](/integrations/keystatic/).
+
+## Review a change
+
+The standalone editor is in private preview. The attributes above mark a field for the editor. On their own they do not enable editing or save changes.
+
+When you have the package, initialize its `edit` function on the parent element in your private preview. Your authenticated server endpoint chooses `src/content/faqs/shipping.json` and allows only `title` and `description`. Keep the GitHub token on that server.
+
+Change the heading and open the resulting branch comparison. The FAQ array should be unchanged. Create a pull request, check the deployed page and review the diff before merging.
+
+For client teams that want Fulldev to manage access and publishing, see [Fulldev’s managed CMS](https://full.dev/en/apps/cms/).

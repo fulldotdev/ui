@@ -1,0 +1,46 @@
+---
+type: doc
+title: "SEO for Astro pages"
+description: "Set the canonical URL, title, description and social image once in your layout. Check the HTML that Astro builds."
+---
+
+## Start with the public URL
+
+Set `site` in `astro.config.ts` to your production origin, including `https://`. Choose a consistent `trailingSlash` policy and use the same paths in navigation and your sitemap. [LayoutHead](/components/layout/) resolves the canonical URL from this configuration.
+
+## Pass the page content
+
+After [installation](/docs/installation/), run `npx shadcn@latest add @fulldev/layout`. This page uses an image in `public/social/pickup.png`.
+
+```astro
+---
+import {
+  Layout,
+  LayoutBody,
+  LayoutHead,
+  LayoutMain,
+} from "@/components/ui/layout"
+---
+
+<Layout lang="en">
+  <LayoutHead
+    name="Workshop"
+    title="Bike pickup times and directions | Workshop"
+    description="Collect your order at the workshop desk. Check weekday and Saturday hours before you visit."
+    image={{ src: "/social/pickup.png", alt: "Workshop collection desk" }}
+  />
+  <LayoutBody>
+    <LayoutMain>
+      <h1>Bike pickup times and directions</h1>
+    </LayoutMain>
+  </LayoutBody>
+</Layout>
+```
+
+Use a distinct description per page. When two routes deliberately show the same page, set `canonical` to the preferred public URL and link there throughout the site.
+
+## Check the built HTML
+
+Run `npx astro build`. In the generated HTML, look for a single title and canonical link, a description and an absolute `og:image` URL. Check that the image opens. Keep preview deployments out of search and confirm that the published page is indexable in Search Console.
+
+For pages built from data, keep the metadata beside the [content collection](/integrations/content-collections/) entry.

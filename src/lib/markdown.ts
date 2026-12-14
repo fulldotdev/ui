@@ -32,7 +32,7 @@ export async function getPageMarkdown(page: Page) {
     getFramework(page.id)
   )
   const sections = [`${frontmatter}\n${setup(page)}${text.trim()}`]
-  if (page.data.type === "overview") {
+  if (page.data.type === "overview" && page.id !== "astro-ui") {
     const pages = await getCollection("pages")
     const links = pages.filter((entry) =>
       page.id === "index"

@@ -1,0 +1,68 @@
+---
+type: doc
+title: "Astro Content Collections"
+description: "Read one JSON file with getEntry and pass the result to two FAQ layouts without changing your content."
+---
+
+## Define the collection
+
+Install `@fulldev/faqs-1` and `@fulldev/faqs-2` with the [shadcn CLI](/docs/installation/). In `src/content.config.ts`, add `faqs` alongside your existing collections.
+
+```ts
+import { defineCollection } from "astro:content"
+import { glob } from "astro/loaders"
+import { z } from "astro/zod"
+
+const faqs = defineCollection({
+  loader: glob({ base: "./src/content/faqs", pattern: "**/*.json" }),
+  schema: z.object({
+    title: z.string(),
+    description: z.string(),
+    faqs: z.array(
+      z.object({
+        id: z.string(),
+        question: z.string(),
+        answer: z.string(),
+      })
+    ),
+  }),
+})
+
+export const collections = { faqs }
+```
+
+## Write a single entry
+
+Save `src/content/faqs/shipping.json`. Give each question a unique ID that stays the same when the wording changes.
+
+```json
+{
+  "title": "Shipping",
+  "description": "Delivery and collection",
+  "faqs": [
+    {
+      "id": "pickup",
+      "question": "Can I collect my order?",
+      "answer": "Yes, on weekdays."
+    }
+  ]
+}
+```
+
+## Render the block
+
+```astro
+---
+import { getEntry } from "astro:content"
+import Faqs from "@/components/blocks/faqs-1.astro"
+
+const entry = await getEntry("faqs", "shipping")
+if (!entry) throw new Error("Missing shipping FAQ")
+---
+
+<Faqs {...entry.data} />
+```
+
+Switch the import to `faqs-2.astro` for a side-by-side layout. [Compare the blocks](/blocks/faqs/) and verify that the same answer opens.
+
+Keep these files in Git, edit selected fields with [Fulldev CMS](/integrations/fulldev-cms/) or expose the whole list with [Keystatic](/integrations/keystatic/). Read the [Astro collection guide](https://docs.astro.build/en/guides/content-collections/) for other loaders.

@@ -1,0 +1,35 @@
+---
+type: doc
+title: "Keystatic"
+description: "Use Keystatic to edit a JSON singleton that Astro reads as an entry in your FAQ collection."
+---
+
+## Share the file with Astro
+
+Start with the [shipping FAQ collection](/integrations/content-collections/) and follow [Keystatic’s Astro setup](https://keystatic.com/docs/installation-astro). Keep your existing storage settings. In `keystatic.config.ts` import `fields` and `singleton` from `@keystatic/core` and add this entry under `singletons`.
+
+```ts
+const shipping = singleton({
+  label: "Shipping",
+  path: "src/content/faqs/shipping",
+  format: { data: "json" },
+  schema: {
+    title: fields.text({ label: "Title" }),
+    description: fields.text({ label: "Description" }),
+    faqs: fields.array(
+      fields.object({
+        id: fields.text({ label: "Unique ID" }),
+        question: fields.text({ label: "Question" }),
+        answer: fields.text({ label: "Answer", multiline: true }),
+      }),
+      { label: "Questions" }
+    ),
+  },
+})
+```
+
+Use `singletons: { shipping }` in the config. Keystatic supplies the extension, so the path above points at `shipping.json`.
+
+## Verify the handoff
+
+Open the singleton in Keystatic, change an answer and save. Inspect the JSON diff before publishing. The same `getEntry("faqs", "shipping")` call should now render your edit in either [FAQ layout](/blocks/faqs/). If the entry is missing, compare the folder in the Keystatic path with the collection loader’s base directory.

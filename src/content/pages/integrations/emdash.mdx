@@ -1,0 +1,49 @@
+---
+type: doc
+title: "EmDash"
+description: "Render an EmDash repeater as a Fulldev UI FAQ block in Astro. Map fields in your page renderer and keep the installed block portable."
+---
+
+## Define the fields in EmDash
+
+Follow the [EmDash blocks guide](https://docs.emdashcms.com/guides/blocks/) to add a `faq` block to your page layout. Require `heading` and `intro` as strings. Give it a `questions` repeater with three required fields per row. Use a unique `id` string, a `prompt` string and an `answer` text field. Regenerate your EmDash types after changing the schema.
+
+## Map the block value
+
+Install `npx shadcn@latest add @fulldev/faqs-1` in your [Astro project](/docs/installation/). In your own `src/components/FaqSection.astro`, map the EmDash fields to the props of the [FAQ block](/blocks/faqs/).
+
+```astro
+---
+import Faqs from "@/components/blocks/faqs-1.astro"
+
+type Props = {
+  value: {
+    heading: string
+    intro: string
+    questions?: { id: string; prompt: string; answer: string }[]
+  }
+}
+const { value } = Astro.props
+const questions = value.questions ?? []
+---
+
+{questions.length > 0 && (
+  <Faqs
+    title={value.heading}
+    description={value.intro}
+    faqs={questions.map((row) => ({
+      id: row.id,
+      question: row.prompt,
+      answer: row.answer,
+    }))}
+  />
+)}
+```
+
+## Register and preview
+
+Import `FaqSection` in your page route. Add `faq: FaqSection` to your existing `defineBlockComponents` map and keep passing that map to EmDash’s `Blocks` renderer. EmDash supplies `value`.
+
+Preview an empty list and a list with two rows. Reorder the rows and check that each question still opens its own answer. Swap the UI import to `faqs-2.astro` to change layout without a content migration.
+
+This example uses plain text answers. For rich text, render with the CMS renderer in a custom composition of [Accordion](/components/accordion/). The connection lives in your project and requires no Fulldev adapter.

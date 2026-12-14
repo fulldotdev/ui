@@ -5,12 +5,15 @@ import type { GlobalSchema } from "@/schemas/global"
 import type { OverviewSchema } from "@/schemas/layouts/overview"
 import {
   getPageId,
+  getFramework,
+  isPlatformPage,
   getReactReadingOrder,
   shadcnComponentsHref,
 } from "@/lib/pages"
 import Base from "@/layouts/base.astro"
 import { SectionContainer } from "@/components/ui/section"
 import { TypographyH1, TypographyLead } from "@/components/ui/typography"
+import FrameworkIntro from "@/components/framework-intro.astro"
 
 type Props = {
   global: GlobalSchema
@@ -26,6 +29,9 @@ const docsIndexOrder = [
   "docs/introduction",
   "docs/installation",
   "docs/theming",
+  "docs/presets",
+  "guides",
+  "integrations",
   "components",
   "blocks",
 ]
@@ -36,9 +42,15 @@ const byId = (ids: string[]) =>
 
 // The React extension: its index lists its sections, a section its pages.
 const reactEntries = async () => {
-  if (pageId === "liquid") return byId(["liquid/docs", "liquid/components"])
+  if (pageId === "liquid")
+    return byId(["liquid/docs", "liquid/components", "liquid/guides"])
   if (pageId === "react")
-    return byId(["react/docs", "react/components", "react/blocks"])
+    return byId([
+      "react/docs",
+      "react/components",
+      "react/blocks",
+      "react/guides",
+    ])
   if (pageId === "react/docs")
     return byId(
       (await getReactReadingOrder())
@@ -51,23 +63,27 @@ const reactEntries = async () => {
 }
 
 const entries =
-  pageId.startsWith("react") || pageId.startsWith("liquid")
-    ? await reactEntries()
-    : currentPath === "/docs/"
-      ? byId(docsIndexOrder)
-      : pages
-          .filter(({ data, id }) => {
-            if (currentPath === "/blocks/") {
-              return data.type === "block" && id.startsWith("blocks/")
-            }
+  pageId === "astro-ui"
+    ? byId(["docs", "components", "blocks", "guides", "integrations", "create"])
+    : ["guides", "integrations"].includes(pageId) ||
+        pageId.startsWith("react") ||
+        pageId.startsWith("liquid")
+      ? await reactEntries()
+      : currentPath === "/docs/"
+        ? byId(docsIndexOrder)
+        : pages
+            .filter(({ data, id }) => {
+              if (currentPath === "/blocks/") {
+                return data.type === "block" && id.startsWith("blocks/")
+              }
 
-            if (currentPath === "/components/") {
-              return data.type === "doc" && id.startsWith("components/")
-            }
+              if (currentPath === "/components/") {
+                return data.type === "doc" && id.startsWith("components/")
+              }
 
-            return false
-          })
-          .sort((a, b) => a.data.title.localeCompare(b.data.title))
+              return false
+            })
+            .sort((a, b) => a.data.title.localeCompare(b.data.title))
 
 // The extras the React extension documents, for links to the 0.21 gallery.
 const reactExtras = pages
@@ -84,16 +100,24 @@ const overviewLinks = entries.map((entry) => ({
 <Base global={global} page={page} preloadMono={false}>
   <SectionContainer class="flex flex-col gap-10 pt-10 pb-10 max-lg:px-0 sm:pt-12 sm:pb-12">
     <div class="mx-auto flex w-full max-w-[84rem] flex-col gap-10">
-      <header class="flex min-w-0 flex-col gap-4 border-b pb-8">
-        <TypographyH1 class="text-left text-3xl tracking-tight text-foreground sm:text-4xl">
-          {page.title}
-        </TypographyH1>
-        {page.description && (
-          <TypographyLead class="max-w-2xl text-base leading-7">
-            {page.description}
-          </TypographyLead>
-        )}
-      </header>
+      {isPlatformPage(pageId) ? (
+        <FrameworkIntro
+          framework={getFramework(pageId)}
+          title={page.title}
+          description={page.description}
+        />
+      ) : (
+        <header class="flex min-w-0 flex-col gap-4 border-b pb-8">
+          <TypographyH1 class="text-left text-3xl tracking-tight text-foreground sm:text-4xl">
+            {page.title}
+          </TypographyH1>
+          {page.description && (
+            <TypographyLead class="max-w-2xl text-base leading-7">
+              {page.description}
+            </TypographyLead>
+          )}
+        </header>
+      )}
 
       {pageId === "react/components" && (
         <p class="rounded-lg bg-muted/60 px-4 py-3 text-sm">
