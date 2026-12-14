@@ -1,0 +1,30 @@
+---
+type: doc
+title: "Fulldev CMS"
+description: "Edit an Astro Content Collection entry in place. Use its existing Zod schema to validate a change before saving the entry."
+---
+
+## Start with your collection
+
+Render the [shipping FAQ](/integrations/content-collections/) with either [FAQ block](/blocks/faqs/). Keep the existing `getEntry` call, schema and block. The title must reach a text element unchanged.
+
+## Add the Astro integration
+
+Install the [open-source editor for Astro 7](https://cms.full.dev/docs/). Add `cms()` alongside your existing integrations in `astro.config.mjs`.
+
+```ts
+import { defineConfig } from "astro/config"
+import cms from "@fulldotdev/cms/astro"
+
+export default defineConfig({
+  integrations: [cms()],
+})
+```
+
+Run `astro dev` locally. If your FAQ is at `/shipping/`, open `/shipping/?edit`. Click the outlined heading and change “Shipping” to “Delivery and pickup”. Choose **Save changes**. Check `src/content/faqs/shipping.json` in Git. Only the title should have changed. Open `/shipping/` to see the result without the editor.
+
+## What the schema controls
+
+The integration reads local `glob()` collections and checks the updated entry against the collection schema. It can edit plain text in a Markdown entry’s frontmatter or an existing JSON entry, including text in nested objects. Interactive controls and Markdown bodies stay outside the editor. For adding, removing or reordering questions, see [Keystatic](/integrations/keystatic/).
+
+Local editing runs only in the dev server. The optional GitHub mode saves a commit on a separate draft branch for review. For client teams that need sign-in and managed publishing, see [Fulldev’s managed CMS](https://full.dev/en/apps/cms/).

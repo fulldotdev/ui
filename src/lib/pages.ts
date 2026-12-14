@@ -27,6 +27,14 @@ export const frameworkLabels: Record<Framework, string> = {
   liquid: "Liquid",
 }
 
+const platformPages: Record<Framework, string> = {
+  astro: "astro-ui",
+  react: "react",
+  liquid: "liquid",
+}
+export const isPlatformPage = (id: string) =>
+  Object.values(platformPages).includes(id)
+
 const platformPattern = /^(react|liquid)(?:\/|$)/
 
 export const getFramework = (id: string): Framework =>
@@ -59,7 +67,13 @@ export const getPageSeo = (
   const framework = getFramework(id)
   const label = searchLabels[framework]
   const [section, slug] = id.replace(platformPattern, "").split("/")
-  if (!section) return { title: withName(`${name} for ${label}`), description }
+  if (
+    isPlatformPage(id) ||
+    ((section === "guides" || section === "integrations") &&
+      (title.includes(label) ||
+        (framework === "liquid" && title.includes("Shopify"))))
+  )
+    return { title: withName(title), description }
   const kind = pageKinds[section]
   const subject =
     kind &&
@@ -106,6 +120,7 @@ const formatSlug = (slug: string) =>
 
 const reactSections = [
   { path: "docs", label: "Get started" },
+  { path: "guides", label: "Guides" },
   { path: "components", label: "Components" },
   { path: "blocks", label: "Blocks" },
 ]
@@ -140,6 +155,8 @@ export const getReactNavigation = async () => {
   const pages = await getCollection("pages")
   return reactSections.map((section) => {
     const links = reactSectionPages(pages, section.path).map(toLink)
+    if (section.path === "docs")
+      links.unshift({ label: "React", href: "/react/" })
     return {
       label: section.label,
       href: `/react/${section.path}/`,
@@ -164,6 +181,7 @@ export const getReactReadingOrder = async () => {
 export const getCounterpartHref = async (id: string, framework: Framework) => {
   const pages = await getCollection("pages")
   const exists = (target: string) => pages.some((page) => page.id === target)
+  if (isPlatformPage(id)) return `/${platformPages[framework]}/`
   const path = id.replace(platformPattern, "").replace(/^index$/, "")
   const target =
     framework === "astro" ? path : `${framework}/${path}`.replace(/\/$/, "")
@@ -184,24 +202,30 @@ export const getLiquidNavigation = async () => {
   const pages = await getCollection("pages")
   return [
     { path: "docs", label: "Get started" },
+    { path: "guides", label: "Guides" },
     { path: "components", label: "Components" },
   ].map(({ path, label }) => ({
     label,
     href: `/liquid/${path}/`,
-    links: pages
-      .filter((page) => page.id.startsWith(`liquid/${path}/`))
-      .sort(
-        path === "docs"
-          ? (a, b) =>
-              ["introduction", "installation", "theming"].indexOf(
-                a.id.split("/").at(-1)!
-              ) -
-              ["introduction", "installation", "theming"].indexOf(
-                b.id.split("/").at(-1)!
-              )
-          : byTitle
-      )
-      .map(toLink),
+    links: [
+      ...(path === "docs"
+        ? [{ label: "Shopify Liquid", href: "/liquid/" }]
+        : []),
+      ...pages
+        .filter((page) => page.id.startsWith(`liquid/${path}/`))
+        .sort(
+          path === "docs"
+            ? (a, b) =>
+                ["introduction", "installation", "theming"].indexOf(
+                  a.id.split("/").at(-1)!
+                ) -
+                ["introduction", "installation", "theming"].indexOf(
+                  b.id.split("/").at(-1)!
+                )
+            : byTitle
+        )
+        .map(toLink),
+    ],
   }))
 }
 
@@ -228,6 +252,7 @@ export const getPageSearchItems = async (
         description: page.data.description,
         group:
           page.id === "index" ||
+          page.id === "astro-ui" ||
           page.id === "react" ||
           page.id === "liquid" ||
           !section

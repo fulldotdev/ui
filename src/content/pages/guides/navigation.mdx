@@ -1,0 +1,43 @@
+---
+type: doc
+title: "Accessible navigation"
+description: "Keep the same destinations in the desktop header and the mobile menu. Indicate the current page and test the keyboard route."
+---
+
+## Start with a shared list
+
+Install the [header block](/blocks/header/) with `npx shadcn@latest add @fulldev/header-1`. In your layout, pass the same navigation array to the responsive block. Replace the paths with routes your site serves.
+
+```astro
+---
+import Header from "@/components/blocks/header-1.astro"
+
+const links = [
+  { label: "Bikes", href: "/bikes/" },
+  { label: "Pickup", href: "/pickup/" },
+]
+const normalize = (path: string) => path.replace(/\/$/, "")
+---
+
+<Header
+  logo={{ label: "Workshop", href: "/" }}
+  navigation={links.map((link) => ({
+    ...link,
+    active: normalize(link.href) === normalize(Astro.url.pathname),
+  }))}
+  buttons={[{ label: "Contact", href: "/contact/" }]}
+  navigationLabel="Main"
+  menu={{
+    label: "Open menu",
+    title: "Menu",
+    description: "Site navigation",
+    closeLabel: "Close menu",
+  }}
+/>
+```
+
+## Test the small screen first
+
+Tab to the menu, press Enter, then Tab through the links. Escape should close the sheet and return focus to the trigger. Repeat at desktop width and check the active link on both `/pickup` and `/pickup/`.
+
+If the labels wrap before the mobile menu appears, set `fold="xl"` to collapse the header earlier. For grouped destinations, compare the [other header layouts](/blocks/header/).

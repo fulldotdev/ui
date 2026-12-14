@@ -1,0 +1,36 @@
+---
+type: doc
+title: "Link a Shopify collection"
+description: "Let a merchant choose a collection in the theme editor and render the link with a native Liquid button."
+---
+
+## Add a collection picker
+
+Complete the [Liquid installation](/liquid/docs/installation/) with the full `ui` hook. In an existing section, add this object to the schema’s `settings` array.
+
+```json
+{
+  "type": "collection",
+  "id": "featured_collection",
+  "label": "Featured collection"
+}
+```
+
+## Render the selected collection
+
+Put this in the section above the schema. The control uses the title and URL of the selected collection.
+
+```liquid
+{% assign featured = section.settings.featured_collection %}
+{% if featured != blank %}
+  {% render 'ui-button',
+    label: featured.title,
+    href: featured.url,
+    variant: 'outline'
+  %}
+{% endif %}
+```
+
+## Test both states
+
+In the theme editor, clear the setting. The link should disappear. Choose a collection, check the title and follow the link in the storefront preview. Change `variant` to match another [button example](/liquid/components/button/). Keep the setting and the conditional in your theme so a registry update leaves them intact.

@@ -1,0 +1,70 @@
+---
+import { Code } from "astro:components"
+import ArrowRight from "@lucide/astro/icons/arrow-right"
+
+import type { Framework } from "@/lib/pages"
+import { Button } from "@/components/ui/button"
+import { TypographyH1, TypographyLead } from "@/components/ui/typography"
+import FrameworkLogo from "@/components/framework-logo.astro"
+
+type Props = { framework: Framework; title: string; description: string }
+const { framework, title, description } = Astro.props
+const prefix = framework === "astro" ? "" : "/" + framework
+const sample = {
+  astro: {
+    file: "Support.astro",
+    lang: "astro",
+    code: '---\nimport Faqs from "@/components/blocks/faqs-1.astro"\nimport { getEntry } from "astro:content"\n\nconst faq = await getEntry("faqs", "shipping")\n---\n\n{faq && <Faqs {...faq.data} />}',
+    label: "Build a FAQ from a collection",
+    href: "/integrations/content-collections/",
+  },
+  react: {
+    file: "Support.tsx",
+    lang: "tsx",
+    code: 'import { Faqs1 } from "@/components/blocks/faqs-1"\n\nexport function Support() {\n  return <Faqs1 title="Shipping"\n    description="Delivery and collection"\n    faqs={[{ id: "pickup", question: "Can I collect?",\n      answer: "Yes, on weekdays." }]} />\n}',
+    label: "Build a React FAQ",
+    href: "/react/guides/faq/",
+  },
+  liquid: {
+    file: "collection.liquid",
+    lang: "liquid",
+    code: "{% if collection != blank %}\n  {% render 'ui-button',\n    label: collection.title,\n    href: collection.url,\n    variant: 'outline'\n  %}\n{% endif %}",
+    label: "Link a collection in Shopify",
+    href: "/liquid/guides/collection-link/",
+  },
+} as const
+const example = sample[framework]
+---
+
+<header class="grid min-w-0 items-center gap-8 border-b pb-10 xl:grid-cols-2">
+  <div class="flex min-w-0 flex-col items-start gap-5">
+    <FrameworkLogo name={framework} class="size-10" />
+    <TypographyH1 class="text-left text-3xl tracking-tight text-balance sm:text-4xl">
+      {title}
+    </TypographyH1>
+    <TypographyLead class="text-base leading-7">{description}</TypographyLead>
+    <div class="flex flex-wrap gap-2">
+      <Button as="a" href={prefix + "/docs/installation/"}>
+        Get started <ArrowRight />
+      </Button>
+      <Button as="a" href={prefix + "/components/"} variant="outline">
+        Browse components
+      </Button>
+    </div>
+  </div>
+  <div class="min-w-0 overflow-hidden rounded-xl border">
+    <div class="border-b bg-muted/40 px-4 py-3 font-mono text-xs">
+      {example.file}
+    </div>
+    <div class="overflow-auto text-xs leading-6 [&_pre]:p-4">
+      <Code code={example.code} lang={example.lang} theme="github-dark" />
+    </div>
+    <a
+      class="flex items-center justify-between gap-2 px-4 py-3 text-sm font-medium hover:underline focus-visible:underline"
+      href={example.href}
+    >
+      {example.label}
+      <ArrowRight class="size-4" />
+    </a>
+  </div>
+</header>
