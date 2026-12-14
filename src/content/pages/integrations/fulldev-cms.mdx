@@ -9,19 +9,83 @@ description: "Choose which collection fields editors can change on an Astro page
 Start with the [shipping entry](/integrations/content-collections/). Render `entry.data.title` and `entry.data.description` in your page. The standalone editor uses explicit field names on the text you want to make editable.
 
 ```astro
-<header>
+<header id="shipping">
   <h1 data-cms="title">{entry.data.title}</h1>
   <p data-cms="description">{entry.data.description}</p>
 </header>
 ```
 
-Keep the imported [accordion](/components/accordion/) or [FAQ block](/blocks/faqs/) responsible for displaying the questions. This example exposes two top-level strings. Editing nested questions needs a collection editor such as [Keystatic](/integrations/keystatic/).
+On this page, pass the questions to an [Accordion](/components/accordion/) below the header. The complete [FAQ blocks](/blocks/faqs/) already render their own heading and introduction. Use the header above only when composing your own section. This example exposes two top-level strings. Editing nested questions needs a collection editor such as [Keystatic](/integrations/keystatic/).
+
+## Save from a private preview
+
+The standalone editor is in private preview. The attributes above label the fields. With the preview package installed, place this below the header on your authenticated editing page.
+
+```astro
+<button id="save" type="button" disabled>
+  Save draft
+</button>
+<p id="status" role="status"></p>
+<a id="compare" hidden>
+  Review last draft on GitHub
+</a>
+<script>
+  import { edit, save, type Draft } from "@fulldotdev/cms"
+  const button = document.querySelector<HTMLButtonElement>("#save")!
+  const link = document.querySelector<HTMLAnchorElement>("#compare")!
+  const status = document.querySelector("#status")!
+  let draft: Draft
+  let saved: Draft | undefined
+  let pending = false
+
+  function update() {
+    const matches = (value: Draft["after"]) =>
+      draft.after.title === value.title &&
+      draft.after.description === value.description
+    const original = matches(draft.before)
+    const current = saved && matches(saved.after)
+    button.disabled = pending || original || !!current
+    status.textContent = pending
+      ? "Saving…"
+      : current
+        ? "Draft saved."
+        : original
+          ? ""
+          : "Unsaved changes."
+  }
+
+  edit(document.querySelector<HTMLElement>("#shipping")!, {
+    onChange(value) {
+      draft = value
+      update()
+    },
+  })
+
+  button.onclick = async () => {
+    const sent = draft
+    pending = true
+    update()
+    try {
+      const result = await save(sent, "/api/draft")
+      link.href = result.compare
+      link.hidden = false
+      saved = sent
+    } catch (error) {
+      pending = false
+      update()
+      status.textContent =
+        error instanceof Error ? error.message : "Save failed."
+      return
+    }
+    pending = false
+    update()
+  }
+</script>
+```
+
+On your server, handle `POST /api/draft` with `createDraft` from `@fulldotdev/cms/github`. Verify the session's permission to edit this entry, supply the user's GitHub token on the server and allow only `title` and `description` in `src/content/faqs/shipping.json`. Use an account with write access to the repository.
 
 ## Review a change
-
-The standalone editor is in private preview. The attributes above mark a field for the editor. On their own they do not enable editing or save changes.
-
-When you have the package, initialize its `edit` function on the parent element in your private preview. Your authenticated server endpoint chooses `src/content/faqs/shipping.json` and allows only `title` and `description`. Keep the GitHub token on that server.
 
 Change the heading and open the resulting branch comparison. The FAQ array should be unchanged. Create a pull request, check the deployed page and review the diff before merging.
 
