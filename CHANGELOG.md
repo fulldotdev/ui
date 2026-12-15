@@ -1,5 +1,11 @@
 # Fulldev UI
 
+## 0.29.1
+
+### Patch Changes
+
+- [#376](https://github.com/fulldotdev/ui/pull/376) [`28b83a8`](https://github.com/fulldotdev/ui/commit/28b83a839b8b17406278d758b5988bf4a6e1a76e) Thanks [@silveltman](https://github.com/silveltman)! - Astro and React headers 1, 2 and 3 now let visitors scroll to the last menu action on short screens. All five headers leave room around focused links when tabbing through a long menu.
+
 ## 0.29.0
 
 ### Minor Changes
