@@ -421,6 +421,42 @@ for (const browserType of [chromium, firefox, webkit]) {
       }
     )
 
+    await t.test(
+      "tabbing through a mobile header brings the last action fully into view",
+      async () => {
+        await page.setViewportSize({ width: 568, height: 280 })
+        await page.emulateMedia({ reducedMotion: "reduce" })
+        for (let number = 1; number <= 5; number++) {
+          for (const path of [
+            `/preview/astro/header-${number}/`,
+            `/preview/react/#/blocks/header-${number}`,
+          ]) {
+            await page.goto(origin + path)
+            await page.getByRole("button", { name: "Open menu" }).press("Enter")
+            const menu = page.getByRole("dialog")
+            await menu.locator("a:focus").waitFor()
+            const links = menu.locator("a")
+            const count = await links.count()
+            for (let i = 1; i < count; i++)
+              await page.keyboard.press(
+                browserType === webkit ? "Alt+Tab" : "Tab"
+              )
+            assert.ok(
+              await links.last().evaluate((el) => {
+                const box = el.getBoundingClientRect()
+                return (
+                  el === document.activeElement &&
+                  box.top >= 0 &&
+                  box.bottom <= innerHeight
+                )
+              }),
+              path
+            )
+          }
+        }
+      }
+    )
+
     assert.deepEqual(errors, [])
   })
 }
