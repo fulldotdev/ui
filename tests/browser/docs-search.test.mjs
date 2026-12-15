@@ -40,6 +40,30 @@ before(async () => {
 })
 after(() => server.close())
 
+test("the docs navigation lists every component in catalog order", async (t) => {
+  const browser = await chromium.launch()
+  t.after(() => browser.close())
+  const page = await browser.newPage()
+  for (const path of [
+    "/components/",
+    "/react/components/",
+    "/liquid/components/",
+  ]) {
+    await page.goto(origin + path)
+    const links = (scope) =>
+      page
+        .locator(`${scope} a[href^="${path}"]:not([href="${path}"])`)
+        .evaluateAll((anchors) => anchors.map((a) => a.pathname))
+    const catalog = await links("main")
+    assert.ok(catalog.includes(path + "container/"))
+    assert.deepEqual(
+      await links('nav[aria-label="Documentation"]'),
+      catalog,
+      path
+    )
+  }
+})
+
 test("the docs search lists every page and opens a result", async (t) => {
   const browser = await chromium.launch()
   t.after(() => browser.close())

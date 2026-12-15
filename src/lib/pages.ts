@@ -1,5 +1,7 @@
 import { getCollection, type CollectionEntry } from "astro:content"
 
+import type { GlobalSchema } from "@/schemas/global"
+
 type Page = CollectionEntry<"pages">
 
 export type PageSearchItem = {
@@ -142,6 +144,23 @@ const toLink = (page: Page): PageLink => ({
   href: getPageHref(page),
 })
 
+// The Astro catalog, sidebar and previous/next links share one reading order.
+export const getAstroComponentPages = (pages: Page[]) =>
+  pages
+    .filter(
+      ({ data, id }) => data.type === "doc" && id.startsWith("components/")
+    )
+    .sort(byTitle)
+
+export const getAstroNavigation = async (
+  navigation: GlobalSchema["sidebar"]["navigation"]
+) => {
+  const links = getAstroComponentPages(await getCollection("pages")).map(toLink)
+  return navigation.map((group) =>
+    group.href === "/components/" ? { ...group, links } : group
+  )
+}
+
 // The standard components are not part of the extension, so the sidebar
 // points to their official docs.
 const shadcnLink = {
@@ -149,8 +168,7 @@ const shadcnLink = {
   href: shadcnComponentsHref,
 }
 
-// Sidebar groups of the React extension. The Astro docs keep the navigation
-// in their global content.
+// Sidebar groups of the React extension.
 export const getReactNavigation = async () => {
   const pages = await getCollection("pages")
   return reactSections.map((section) => {

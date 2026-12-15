@@ -6,6 +6,7 @@ import type { GlobalSchema } from "@/schemas/global"
 import type { DocSchema } from "@/schemas/layouts/doc"
 import { getPageMarkdown } from "@/lib/markdown"
 import {
+  getAstroComponentPages,
   getFramework,
   getLiquidReadingOrder,
   getPageId,
@@ -41,26 +42,17 @@ const orderedDocLinks = [
 ]
   .map((id) => docsPages.find((entry) => entry.id === id))
   .filter((entry): entry is (typeof docsPages)[number] => Boolean(entry))
+  .concat(getAstroComponentPages(docsPages))
   .map((entry) => ({
     href: `/${entry.id}/`,
     title: entry.data.title,
   }))
-const componentLinks = docsPages
-  .filter(
-    (entry) => entry.data.type === "doc" && entry.id.startsWith("components/")
-  )
-  .map((entry) => ({
-    href: `/${entry.id}/`,
-    title: entry.data.title,
-    description: entry.data.description,
-  }))
-  .sort((a, b) => a.title.localeCompare(b.title))
 const paginationLinks =
   getFramework(getPageId(currentPath)) === "react"
     ? await getReactReadingOrder()
     : getFramework(getPageId(currentPath)) === "liquid"
       ? await getLiquidReadingOrder()
-      : [...orderedDocLinks, ...componentLinks]
+      : orderedDocLinks
 const currentPageIndex = paginationLinks.findIndex(
   (item) => item.href === currentPath
 )
