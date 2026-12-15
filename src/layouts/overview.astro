@@ -4,6 +4,7 @@ import { getCollection } from "astro:content"
 import type { GlobalSchema } from "@/schemas/global"
 import type { OverviewSchema } from "@/schemas/layouts/overview"
 import {
+  getAstroComponentPages,
   getPageId,
   getFramework,
   isPlatformPage,
@@ -40,8 +41,24 @@ const byId = (ids: string[]) =>
     .map((id) => pages.find((entry) => entry.id === id))
     .filter((entry): entry is (typeof pages)[number] => Boolean(entry))
 
-// The React extension: its index lists its sections, a section its pages.
-const reactEntries = async () => {
+const getEntries = async () => {
+  if (pageId === "astro-ui")
+    return byId([
+      "docs",
+      "components",
+      "blocks",
+      "guides",
+      "integrations",
+      "create",
+    ])
+  if (pageId === "docs") return byId(docsIndexOrder)
+  if (pageId === "components") return getAstroComponentPages(pages)
+  if (pageId === "blocks")
+    return pages
+      .filter(
+        ({ data, id }) => data.type === "block" && id.startsWith("blocks/")
+      )
+      .sort((a, b) => a.data.title.localeCompare(b.data.title))
   if (pageId === "liquid")
     return byId(["liquid/docs", "liquid/components", "liquid/guides"])
   if (pageId === "react")
@@ -62,28 +79,7 @@ const reactEntries = async () => {
     .sort((a, b) => a.data.title.localeCompare(b.data.title))
 }
 
-const entries =
-  pageId === "astro-ui"
-    ? byId(["docs", "components", "blocks", "guides", "integrations", "create"])
-    : ["guides", "integrations"].includes(pageId) ||
-        pageId.startsWith("react") ||
-        pageId.startsWith("liquid")
-      ? await reactEntries()
-      : currentPath === "/docs/"
-        ? byId(docsIndexOrder)
-        : pages
-            .filter(({ data, id }) => {
-              if (currentPath === "/blocks/") {
-                return data.type === "block" && id.startsWith("blocks/")
-              }
-
-              if (currentPath === "/components/") {
-                return data.type === "doc" && id.startsWith("components/")
-              }
-
-              return false
-            })
-            .sort((a, b) => a.data.title.localeCompare(b.data.title))
+const entries = await getEntries()
 
 // The extras the React extension documents, for links to the 0.21 gallery.
 const reactExtras = pages

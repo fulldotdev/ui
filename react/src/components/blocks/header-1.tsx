@@ -123,7 +123,7 @@ function Header1({
               <SheetTitle>{menu.title}</SheetTitle>
               <SheetDescription>{menu.description}</SheetDescription>
             </SheetHeader>
-            <div className="flex h-full flex-col gap-6 px-4 py-12">
+            <div className="flex h-full scroll-py-12 flex-col gap-6 overflow-y-auto px-4 py-12">
               <nav aria-label={menu.title} className="flex flex-col gap-1">
                 {navigation.map((item) => (
                   <SheetClose
