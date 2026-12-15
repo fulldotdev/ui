@@ -189,6 +189,30 @@ test("the docs and the React previews keep the same theme", async () => {
   await context.close()
 })
 
+test("Astro and React header menus keep the last action reachable in landscape", async (t) => {
+  const page = await browser.newPage({ viewport: { width: 568, height: 280 } })
+  t.after(() => page.close())
+  for (let number = 1; number <= 5; number++) {
+    for (const path of [
+      `/preview/astro/header-${number}/`,
+      `/preview/react/#/blocks/header-${number}`,
+    ]) {
+      await page.goto(origin + path)
+      await page.getByRole("button", { name: "Open menu" }).click()
+      const menu = page.getByRole("dialog")
+      const action = menu.locator("a").last()
+      await action.scrollIntoViewIfNeeded()
+      assert.ok(
+        await action.evaluate((el) => {
+          const box = el.getBoundingClientRect()
+          return box.top >= 0 && box.bottom <= innerHeight
+        }),
+        path
+      )
+    }
+  }
+})
+
 test("a header's mobile menu fits its preview frame", async () => {
   const page = await browser.newPage({
     viewport: { width: 390, height: 844 },
