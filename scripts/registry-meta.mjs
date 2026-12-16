@@ -121,8 +121,11 @@ const syncExamples = (items, root) => {
         const name = specifier.match(/^(@[^/]+\/[^/]+|[^/]+)/)[1]
         if (["react", "react-dom", "astro"].includes(name)) continue
         const version = pkg.dependencies?.[name] ?? pkg.devDependencies?.[name]
+        // Lucide renames individual icon paths within a major version.
+        // Install at least the version whose paths these examples use.
+        const includeVersion = name === "@lucide/astro" || /^\d/.test(version)
         dependencies.add(
-          version && /^\d/.test(version) ? `${name}@${version}` : name
+          version && includeVersion ? `${name}@${version}` : name
         )
       }
     }
