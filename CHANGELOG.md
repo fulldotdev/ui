@@ -1,5 +1,11 @@
 # Fulldev UI
 
+## 0.29.2
+
+### Patch Changes
+
+- [#378](https://github.com/fulldotdev/ui/pull/378) [`f29e4ea`](https://github.com/fulldotdev/ui/commit/f29e4ea2c9196da833ff71ace87d0f52711bb864) Thanks [@silveltman](https://github.com/silveltman)! - Fix Toast and the Astro examples that import icons renamed in Lucide.
+
 ## 0.29.1
 
 ### Patch Changes
